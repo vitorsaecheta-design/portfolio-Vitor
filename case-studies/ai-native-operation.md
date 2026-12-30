@@ -10,7 +10,7 @@ A senior PM and a CRM manager run an end-to-end launch with AI operating the sta
 - Key decision: hybrid odds. Tier 1 football priced in-house with the vendor feed as automatic fallback; Tier 2 from a vendor feed. Vendor comparison by a weighted scorecard and a term sheet.
 - Artifacts: PRD, sprint plan, tracking plan, RFP, decision record, risk log.
 - Simulated go-live: 28 days of fictional events in Amplitude's HTTP API format.
-- Clickable app: [prototypes/sportsbook-clickable](../prototypes/sportsbook-clickable/index.html) (fictional data, source visible).
+- Clickable app: [prototypes/sportsbook-clickable](../prototypes/sportsbook-clickable/index.html) (fictional data, source visible). Live version: https://claude.ai/artifact/9G9EuWdaiH1r1dES4enZLw
 
 ## CRM lifecycle
 - International market (Curaçao and Anjouan licences), platforms studied: Optimove, Smartico, GR8, Customer.io.
@@ -23,4 +23,9 @@ A senior PM and a CRM manager run an end-to-end launch with AI operating the sta
 - A Claude vs Gemini comparison on the same scope (prototyping, automation, tool access).
 
 ## Limits
-No real business results are claimed. Open items stay marked as undefined.
+No real business results are claimed. Open items stay marked as [TBD]:
+- Design fixes in Figma (blocked by the Starter plan limit).
+- Shadow-mode and load-test targets.
+- Vendor sports coverage beyond Tier 1 football.
+- CRM bonus schedule (28 to 32% or 22 to 32% of GGR).
+- Target countries per licence.
