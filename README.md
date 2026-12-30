@@ -9,6 +9,7 @@ I have 10+ years across strategy consulting, high-traffic B2C digital platforms 
 - [CV](./CV.pdf)
 - [Cover Letter](./Cover%20Letter.pdf)
 - [Prototypes](./Prototypes.md) (also as [PDF](./Prototypes.pdf))
+- [Case study: AI-native operation (Sportsbook and CRM)](./case-studies/ai-native-operation.md)
 
 ## Contact
 Email: vitor.saecheta@gmail.com

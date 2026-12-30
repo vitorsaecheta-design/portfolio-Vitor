@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sportsbook MVP: protótipo clicável</title>
+<meta name="claude:search" content="Protótipo clicável de um aplicativo de apostas esportivas em formato de celular. Tem home, evento com mercados, cupom de apostas simples e múltipla com acca boost, seleção de cupom, menu lateral, perfil com Meus cupons e Minhas apostas, e um painel com dados fictícios de um mês de operação simulada. Todos os dados são inventados.">
+<style>
+:root{--bg:#0f1420;--card:#18202f;--card2:#202a3d;--tx:#eef2f8;--mut:#8f9bb3;--ac:#2fd07f;--ac2:#ffc933;--red:#ff5d6c;--line:#2a3550}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#05070c;color:var(--tx);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px}
+.top{width:100%;max-width:980px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:15px;font-weight:600}
+.top .tag{font-size:11px;color:var(--mut)}
+.seg{display:flex;gap:4px}
+.seg button{background:var(--card);color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+.seg button.on{color:#06110b;background:var(--ac);border-color:var(--ac)}
+.stage{display:flex;gap:24px;justify-content:center;width:100%;max-width:980px;align-items:flex-start;flex-wrap:wrap}
+.phone{width:390px;max-width:100%;height:760px;background:var(--bg);border-radius:28px;border:6px solid #1b2234;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.hd .logo{font-weight:800;color:var(--ac);letter-spacing:.5px}
+.hd .sp{flex:1}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px}
+.bal{font-size:12px;background:var(--card);padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+.body{flex:1;overflow:auto;padding:12px 14px 20px}
+.nav{display:flex;border-top:1px solid var(--line);background:#0b101a}
+.nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 12px;font-size:11px;cursor:pointer}
+.nav button.on{color:var(--ac)}
+.nav b{display:block;font-size:17px;margin-bottom:2px}
+h2{font-size:13px;color:var(--mut);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);padding:6px 11px;border-radius:16px;font-size:12px;color:var(--mut);cursor:pointer}
+.chip.on{background:var(--card2);color:var(--tx);border-color:var(--ac)}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.promo{min-width:80%;scroll-snap-align:start;border-radius:14px;padding:14px;min-height:92px;background:linear-gradient(135deg,#1c3a63,#183052)}
+.promo.b{background:linear-gradient(135deg,#4a2c6b,#2e1d49)}
+.promo.c{background:linear-gradient(135deg,#1f5a43,#164232)}
+.promo p{font-size:12px;color:#cfd8ea;margin-top:4px}
+.promo button{margin-top:8px;background:var(--ac);color:#06110b;border:0;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:10px}
+.ev .meta{font-size:11px;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:6px;cursor:pointer}
+.ev .teams{font-size:14px;margin-bottom:8px;cursor:pointer}
+.live{color:var(--red);font-weight:700}
+.odds{display:flex;gap:6px}
+.od{flex:1;background:var(--card2);border:1px solid transparent;border-radius:9px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12px;color:var(--mut)}
+.od b{display:block;color:var(--tx);font-size:14px;margin-top:2px}
+.od.sel{border-color:var(--ac);background:#173a2b}
+.od.sel b{color:var(--ac)}
+.od.off{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 10px}
+.mk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.mk h3{font-size:12px;color:var(--mut);margin-bottom:8px;font-weight:600}
+.bar{position:absolute;left:0;right:0;bottom:56px;background:var(--ac);color:#06110b;padding:11px 14px;display:flex;justify-content:space-between;font-weight:700;font-size:13px;cursor:pointer}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#141b2a;border-radius:18px 18px 0 0;border-top:1px solid var(--line);padding:12px 14px 16px;max-height:86%;overflow:auto;box-shadow:0 -20px 40px rgba(0,0,0,.5);z-index:5}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:4}
+.sheet .grab{width:40px;height:4px;background:var(--line);border-radius:3px;margin:0 auto 10px}
+.sel-row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.sel-row small{color:var(--mut);display:block;margin-top:2px}
+.sel-row .x{color:var(--mut);cursor:pointer;margin-left:6px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0}
+.row .mut{color:var(--mut)}
+input.stake{width:100px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px;text-align:right;font-size:14px}
+.cpn{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px dashed var(--ac);color:var(--tx);padding:10px;border-radius:10px;font-size:13px;cursor:pointer;margin:6px 0}
+.cpn small{color:var(--mut)}
+.cta{width:100%;background:var(--ac);color:#06110b;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.cta:disabled{background:var(--card2);color:var(--mut);cursor:not-allowed}
+.ladder{display:flex;gap:4px;margin:6px 0 4px}
+.ladder div{flex:1;text-align:center;background:var(--card2);border-radius:7px;padding:6px 0;font-size:11px;color:var(--mut)}
+.ladder div.on{background:var(--ac2);color:#241a00;font-weight:700}
+.boost{background:#2b2410;border:1px solid #6b5a1a;color:var(--ac2);border-radius:10px;padding:8px 10px;font-size:12px;margin:6px 0}
+.note{font-size:11px;color:var(--mut);margin-top:6px}
+.tg{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:var(--card2);color:var(--mut);margin-left:4px}
+.side{position:absolute;top:0;bottom:0;left:0;width:78%;background:#101726;z-index:6;padding:14px;overflow:auto;border-right:1px solid var(--line)}
+.side a{display:flex;justify-content:space-between;padding:12px 6px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.side .sub a{padding-left:22px;font-size:13px;color:var(--mut)}
+.bet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;font-size:12px}
+.bet .st{font-size:11px;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:6px}
+.st.open{background:#173a2b;color:var(--ac)}.st.warn{background:#3a3010;color:var(--ac2)}.st.void{background:#2a2f3d;color:var(--mut)}
+.btn2{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:8px 12px;font-size:12px;cursor:pointer;margin-top:6px}
+.btn2:disabled{opacity:.45;cursor:not-allowed}
+.ban{background:#3a3010;color:var(--ac2);border-radius:10px;padding:9px 11px;font-size:12px;margin-bottom:10px}
+.ticket{background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px}
+.panel{width:480px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.kpi div{background:var(--card2);border-radius:10px;padding:10px}
+.kpi b{font-size:20px;display:block}
+.kpi span{font-size:11px;color:var(--mut)}
+.hbar{display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+.hbar i{display:block;height:10px;background:var(--ac);border-radius:5px}
+.hbar .l{width:150px;color:var(--mut)}
+.panel h3{font-size:14px;margin-top:6px}
+.panel p{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+.toast{position:absolute;left:14px;right:14px;top:60px;background:#1c2a44;border:1px solid var(--ac);padding:10px;border-radius:10px;font-size:12px;z-index:9}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Sportsbook MVP: protótipo clicável</h1><div class="tag">Dados 100% fictícios. Times, jogadores e números são inventados. Valores de acca boost e regras marcadas [A DEFINIR] são exemplos.</div></div>
+  <div class="seg" id="view"><button class="on" data-v="app">App</button><button data-v="data">Mês simulado</button></div>
+</div>
+<div class="stage">
+  <div class="phone" id="phone"></div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+// Dados fictícios
+// tier 1 = futebol de ligas principais, preço próprio (feed só como fallback). tier 2 = preço do fornecedor (feed primário).
+const EVENTS=[
+ {id:1,sport:'Futebol',tier:1,liga:'Liga Aurora',home:'Atlântico FC',away:'Sporting Boreal',hora:'Ao vivo 63\'',live:true,o:[2.10,3.30,3.40]},
+ {id:2,sport:'Futebol',tier:1,liga:'Liga Aurora',home:'União Delta',away:'Real Montanha',hora:'Hoje 18:30',o:[1.85,3.50,4.20]},
+ {id:3,sport:'Futebol',tier:1,liga:'Copa Meridiano',home:'Clube Esmeralda',away:'Racing Vale',hora:'Hoje 20:00',o:[2.60,3.10,2.70]},
+ {id:4,sport:'Futebol',tier:1,liga:'Copa Meridiano',home:'Olimpia Norte',away:'Estrela do Sul',hora:'Amanhã 15:00',o:[1.55,3.90,5.80]},
+ {id:5,sport:'Futebol',tier:1,liga:'Liga Aurora',home:'Vulcão FC',away:'Marés United',hora:'Adiado',adiado:true,o:[2.40,3.20,2.95]},
+ {id:6,sport:'Futebol',tier:2,liga:'Liga Costa (local)',home:'Porto Verde',away:'Serra Azul',hora:'Hoje 21:00',o:[2.25,3.05,3.10]},
+ {id:7,sport:'Basquete',tier:2,liga:'Liga Atlas',home:'Titãs Norte',away:'Falcões Sul',hora:'Hoje 22:30',two:true,o:[1.72,2.05]}
+];
+const ORIGEM={1:['Preço próprio','Futebol Tier 1: precificado pelo Trading da casa. O feed do fornecedor entra só como fallback automático.'],2:['Preço do fornecedor','Tier 2 e local: o preço vem do feed do fornecedor (primário). A casa não precifica.']};
+function badge(e){const o=ORIGEM[e.tier];return `<span class="tg" style="${e.tier===1?'background:#173a2b;color:var(--ac)':'background:#2b2410;color:var(--ac2)'}">${o[0]}</span>`}
+const MARKETS={
+ 'Principais':[['Resultado final',['Casa','Empate','Fora']],['Total de gols',['Mais de 2,5','Menos de 2,5']],['Ambos marcam',['Sim','Não']]],
+ 'Favoritos':[],
+ 'Gols':[['Total de gols',['Mais de 1,5','Menos de 1,5']],['Total de gols',['Mais de 3,5','Menos de 3,5']]],
+ 'Match stats':[['Escanteios',['Mais de 9,5','Menos de 9,5']],['Cartões',['Mais de 3,5','Menos de 3,5']]],
+ 'Player props':[['Jogador A marca',['Sim','Não']],['Jogador B finalizações no alvo',['Mais de 1,5','Menos de 1,5']]],
+ 'Handicap':[['Handicap asiático',['Casa -0,5','Fora +0,5']],['Handicap asiático',['Casa -1,5','Fora +1,5']]]
+};
+const COUPONS=[
+ {id:'fb',nome:'Aposta grátis US$ 5',tipo:'Aposta grátis',desc:'Vale como stake de US$ 5. Só o ganho é pago.',valor:5},
+ {id:'bo',nome:'Boost de 20%',tipo:'Boost',desc:'+20% sobre o ganho da aposta (teto US$ 15).',pct:.2,teto:15},
+ {id:'bg',nome:'Aposte 10 e ganhe 5',tipo:'Aposte X, ganhe Y',desc:'Aposta de US$ 10 ou mais devolve US$ 5 em crédito.',min:10,ganhe:5}
+];
+const LADDER=[[3,5],[4,10],[5,15],[6,20],[7,25]]; // [SIMULADO] exemplo de escala
+
+const S={tab:'inicio',sport:'Futebol',ev:null,etab:'Principais',slip:[],mode:'simples',stake:10,cupom:null,sheet:null,menu:false,perfil:'cupons',toast:null,
+ bets:[{id:'A1',tipo:'Simples',desc:'Real Montanha vence',stake:10,odd:1.9,st:'open',cash:true},
+       {id:'A2',tipo:'Múltipla (3)',desc:'Atlântico, União, Clube Esmeralda',stake:5,odd:9.4,st:'open'},
+       {id:'A3',tipo:'Simples',desc:'Vulcão FC ou empate',stake:10,odd:1.45,st:'warn',nota:'Evento adiado. A aposta fica aberta até a nova data ou o prazo do mercado.'},
+       {id:'A4',tipo:'Simples',desc:'Jogador C marca',stake:10,odd:3.2,st:'void',nota:'Aposta anulada: jogador não entrou em campo. Stake devolvido.'}],
+ cashTimer:0,lastPrice:Date.now()};
+let priceTimer;
+
+const $=s=>document.querySelector(s);
+const f2=n=>n.toFixed(2).replace('.',',');
+const key=(e,m,s)=>e.id+'|'+m+'|'+s;
+function acca(){const n=S.slip.length;let p=0;LADDER.forEach(([k,v])=>{if(n>=k)p=v});return p}
+function totalOdd(){return S.slip.reduce((a,x)=>a*x.odd,1)}
+function inSlip(k){return S.slip.some(x=>x.k===k)}
+function toggle(e,m,s,odd){
+  const k=key(e,m,s);
+  if(inSlip(k)){S.slip=S.slip.filter(x=>x.k!==k)}
+  else{
+    if(S.mode==='simples'&&S.slip.some(x=>x.ev===e.id&&x.m===m)){S.slip=S.slip.filter(x=>!(x.ev===e.id&&x.m===m))}
+    S.slip.push({k,ev:e.id,m,s,odd,jogo:e.home+' x '+e.away});
+  }
+  if(S.slip.length>1&&S.mode==='simples'&&false)S.mode='multipla';
+  render();
+}
+function calc(){
+  const odd=totalOdd();const c=S.cupom?COUPONS.find(x=>x.id===S.cupom):null;
+  let stake=S.stake,stakeReal=stake,extra=0,nota='';
+  const mult=S.mode==='multipla'&&S.slip.length>=2;
+  const base=mult?odd:(S.slip[0]?S.slip[0].odd:1);
+  if(c&&c.id==='fb'){stakeReal=c.valor;stake=c.valor;nota='Aposta grátis: o stake não volta, só o ganho.'}
+  let retorno=stakeReal*base; if(c&&c.id==='fb')retorno=stakeReal*(base-1);
+  let ganho=retorno-(c&&c.id==='fb'?0:stakeReal);
+  let boostCupom=0;if(c&&c.id==='bo'){boostCupom=Math.min(ganho*c.pct,c.teto);}
+  let ap=mult?acca():0;let boostAcca=mult?ganho*ap/100:0;
+  if(c&&c.id==='bg'&&stake>=c.min){extra=c.ganhe}
+  const totalGanho=ganho+boostCupom+boostAcca;
+  return {odd:base,stake:stakeReal,ganho,boostCupom,boostAcca,ap,extra,ret:(c&&c.id==='fb'?0:stakeReal)+totalGanho,nota};
+}
+
+function render(){
+  const ph=$('#phone');
+  let main='';
+  if(S.tab==='inicio')main=home();
+  else if(S.tab==='esportes')main=S.ev?evento():esportes();
+  else if(S.tab==='cassino')main=cassino();
+  else if(S.tab==='perfil')main=perfil();
+  ph.innerHTML=`<div class="hd"><button class="ib" data-a="menu">☰</button><span class="logo">ARENA</span><span class="sp"></span><span class="bal">US$ 120,00</span><button class="ib" data-a="perfil">👤</button></div>
+  <div class="body" id="bd">${main}</div>
+  ${S.slip.length&&!S.sheet?`<div class="bar" data-a="open-slip"><span>Cupom (${S.slip.length})</span><span>${S.slip.length>1?'Odd '+f2(totalOdd()):'Odd '+f2(S.slip[0].odd)}</span></div>`:''}
+  <div class="nav"><button class="${S.tab==='inicio'?'on':''}" data-a="tab:inicio"><b>⌂</b>Início</button><button class="${S.tab==='esportes'?'on':''}" data-a="tab:esportes"><b>⚽</b>Esportes</button><button class="${S.tab==='cassino'?'on':''}" data-a="tab:cassino"><b>♠</b>Cassino</button></div>
+  ${S.menu?menu():''}${S.sheet?sheet():''}${S.toast?`<div class="toast">${S.toast}</div>`:''}`;
+  if(S.tab==='esportes'&&S.ev&&S.ev.live)startPrice();
+}
+function oddBtn(e,m,s,odd,live){
+  const k=key(e,m,s);const on=inSlip(k);
+  return `<div class="od ${on?'sel':''}" data-a="odd" data-e="${e.id}" data-m="${m}" data-s="${s}" data-o="${odd}">${s}<b>${f2(odd)}</b></div>`;
+}
+function home(){
+  return `<div class="chips">${['Futebol','Basquete','Tênis','Vôlei','E-sports','MMA'].map(x=>`<span class="chip ${S.sport===x?'on':''}" data-a="sport:${x}">${x}</span>`).join('')}</div>
+  <h2>Destaques</h2>
+  <div class="car">
+   <div class="promo"><b>Promo Hub</b><p>Complete a jornada, ganhe um cupom para o bet slip.</p><button data-a="tab:perfil">Ver Meus cupons</button></div>
+   <div class="promo b"><b>Acca boost</b><p>Quanto mais seleções na múltipla, maior o bônus.</p><button data-a="goacca">Montar múltipla</button></div>
+   <div class="promo c"><b>Cassino</b><p>Rodadas no cassino da casa para quem aposta em esportes.</p><button data-a="tab:cassino">Ir ao cassino</button></div>
+  </div>
+  <h2>Ao vivo e próximos · ${S.sport}</h2>${listaEv(e=>!e.adiado)}
+  <p class="note">Selo "Preço próprio" = futebol Tier 1 precificado em casa. "Preço do fornecedor" = Tier 2 e outros esportes, feed primário.</p>`;
+}
+function listaEv(fn){const l=EVENTS.filter(e=>e.sport===S.sport&&fn(e));return l.length?l.map(card).join(''):`<div class="mk"><p class="note">Sem eventos de ${S.sport} neste protótipo. Em produção, ${S.sport} vem do feed do fornecedor (Tier 2), com cobertura por esporte [A DEFINIR].</p></div>`}
+function card(e){
+  return `<div class="ev"><div class="meta" data-a="ev:${e.id}"><span>${e.liga} ${badge(e)}</span><span class="${e.live?'live':''}">${e.hora}</span></div>
+  <div class="teams" data-a="ev:${e.id}">${e.home} x ${e.away}</div>
+  <div class="odds">${e.adiado?'<div class="od off">Mercados suspensos</div>':(e.two?['Casa','Fora']:['1','X','2']).map((s,i)=>oddBtn(e,e.two?'Vencedor':'Resultado final',s,e.o[i])).join('')}</div></div>`;
+}
+function esportes(){
+  return `<div class="chips">${['Futebol','Basquete','Tênis','Vôlei','E-sports','MMA'].map(x=>`<span class="chip ${S.sport===x?'on':''}" data-a="sport:${x}">${x}</span>`).join('')}</div><div class="chips" style="margin-top:6px"><span class="chip on">Pré-jogo</span><span class="chip">Ao vivo</span></div>
+  <h2>${S.sport}</h2>${listaEv(()=>true)}`;
+}
+function evento(){
+  const e=S.ev;
+  if(e.adiado)return `<div class="chips"><span class="chip" data-a="back">← Voltar</span></div>
+  <div class="ev"><div class="meta"><span>${e.liga}</span><span>Adiado</span></div><div class="teams">${e.home} x ${e.away}</div>
+  <div class="ban">Evento adiado. Os mercados ficam suspensos até a nova data. Apostas já feitas continuam abertas.</div>
+  <div class="odds"><div class="od off">Resultado<b>—</b></div><div class="od off">Total<b>—</b></div></div></div>
+  <button class="btn2" data-a="perfil-bets">Ver minhas apostas neste evento</button>`;
+  const tabs=e.tier===1?Object.keys(MARKETS):['Principais'];
+  const orig=`<div class="mk"><h3>Origem do preço ${badge(e)}</h3><p class="note">${ORIGEM[e.tier][1]}${e.tier===2?' Mercados e cobertura deste esporte: matriz de cobertura Tier 2 pendente [A DEFINIR].':' Catálogo completo do futebol Tier 1 (proposta de benchmark, com o Trading).'}</p></div>`;
+  const favs=S.slip.length?`Seleções no cupom aparecem aqui.`:`Marque mercados como favoritos. [A DEFINIR: favoritar mercado]`;
+  if(e.tier===2){const ss=e.two?['Casa','Fora']:['Casa','Empate','Fora'];const nm=e.two?'Vencedor':'Resultado final';return `<div class="chips"><span class="chip" data-a="back">← Voltar</span></div><div class="ev"><div class="meta"><span>${e.liga} ${badge(e)}</span><span>${e.hora}</span></div><div class="teams"><b>${e.home}</b> x <b>${e.away}</b></div></div><div class="mk"><h3>${nm}</h3><div class="odds">${ss.map((s,i)=>oddBtn(e,nm,s,e.o[i])).join('')}</div></div>${orig}`}
+  let mk=MARKETS[S.etab].map(([n,ss])=>{
+    const odds=ss.map((s,i)=>{const o=Math.round((1.4+((e.id*7+i*13+n.length)%25)/10)*100)/100;return oddBtn(e,n,s,o)}).join('');
+    return `<div class="mk"><h3>${n}</h3><div class="odds">${odds}</div></div>`}).join('');
+  if(S.etab==='Favoritos')mk=`<div class="mk"><h3>Favoritos</h3><p class="note">${favs}</p></div>`;
+  if(S.etab==='Principais'){mk=`<div class="mk"><h3>Resultado final</h3><div class="odds">${['Casa','Empate','Fora'].map((s,i)=>oddBtn(e,'Resultado final',s,e.o[i])).join('')}</div></div>`+mk.split('</div></div>').slice(1).join('</div></div>')}
+  const cash=e.live?`<div class="mk"><h3>Cash out automático</h3><p class="note">Se ficar mais de 5 s sem preço novo, o botão é desativado. Neste jogo (Tier 1) o relógio é o servidor da casa; no Tier 2 é o feed. Simule abaixo.</p>
+   <button class="btn2" id="cashbtn" data-a="cash">Cash out US$ 14,20</button> <button class="btn2" data-a="stalefeed">Simular feed parado</button></div>`:'';
+  return `<div class="chips"><span class="chip" data-a="back">← Voltar</span></div>
+  <div class="ev"><div class="meta"><span>${e.liga} ${badge(e)}</span><span class="${e.live?'live':''}">${e.hora}</span></div><div class="teams"><b>${e.home}</b> x <b>${e.away}</b></div></div>
+  <div class="tabs">${tabs.map(t=>`<span class="chip ${S.etab===t?'on':''}" data-a="et:${t}">${t}</span>`).join('')}</div>${mk}${cash}${orig}`;
+}
+function cassino(){
+  return `<h2>Cassino da casa</h2><div class="mk"><h3>Slots, mesas e ao vivo</h3><p class="note">Vitrine ilustrativa. O MVP rastreia a origem do jogador (cassino para esportes) desde o dia 1 e não tem catálogo real aqui.</p></div>
+  <div class="ev"><div class="meta"><span>Jogo ilustrativo</span></div><div class="teams">Roleta Aurora</div></div>
+  <div class="ev"><div class="meta"><span>Jogo ilustrativo</span></div><div class="teams">Slot Meridiano</div></div>`;
+}
+function perfil(){
+  const tabs=[['cupons','Meus cupons'],['apostas','Minhas apostas']];
+  let b='';
+  if(S.perfil==='cupons'){
+    b=COUPONS.map(c=>`<div class="bet"><span class="st open">${c.tipo}</span><br><b>${c.nome}</b><br><span class="note">${c.desc}</span><br><button class="btn2" data-a="usar:${c.id}">Usar no cupom</button></div>`).join('')+
+    `<p class="note">O cupom só existe depois que o jogador completa a jornada da promoção. No bet slip ele é selecionado, não ativado como "aposta grátis".</p>`;
+  } else {
+    b=S.bets.map(x=>`<div class="bet"><span class="st ${x.st}">${x.st==='open'?'Aberta':x.st==='warn'?'Adiada':'Anulada'}</span> <span class="tg">${x.tipo}</span>
+    <div style="margin:4px 0"><b>${x.desc}</b></div><div class="mut">Stake US$ ${f2(x.stake)} · Odd ${f2(x.odd)}</div>${x.nota?`<div class="note">${x.nota}</div>`:''}
+    ${x.cash?`<button class="btn2" data-a="cash2">Cash out US$ ${f2(x.stake*x.odd*0.78)}</button>`:''}</div>`).join('');
+  }
+  return `<h2>Perfil</h2><div class="chips">${tabs.map(([k,n])=>`<span class="chip ${S.perfil===k?'on':''}" data-a="pf:${k}">${n}</span>`).join('')}</div><div style="margin-top:10px">${b}</div>`;
+}
+function menu(){
+  return `<div class="scrim" data-a="menu"></div><div class="side"><b style="font-size:16px">Menu</b>
+  <div style="height:8px"></div>
+  <a data-a="tab:esportes">Esportes <span>▾</span></a><div class="sub"><a data-a="tab:esportes">Ao vivo</a><a data-a="tab:esportes">Pré-jogo</a><a data-a="tab:esportes">Futebol · Basquete · Tênis · Vôlei · E-sports · MMA</a></div>
+  <a data-a="tab:cassino">Cassino</a><a data-a="perfil">Promoções (Promo Hub)</a><a data-a="pf:cupons">Meus cupons</a><a data-a="pf:apostas">Minhas apostas</a><a data-a="tab:perfil">Loyalty</a><a data-a="tab:perfil">VIP</a><a data-a="ajuda">Ajuda (chat e perguntas)</a></div>`;
+}
+function sheet(){
+  if(S.sheet==='cupons'){
+    return `<div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div><b>Selecionar cupom</b><div style="height:8px"></div>
+    ${COUPONS.map(c=>`<div class="cpn" data-a="pick:${c.id}"><div><b>${c.nome}</b><br><small>${c.desc}</small></div><span>${S.cupom===c.id?'✓':'Escolher'}</span></div>`).join('')}
+    <button class="btn2" data-a="pick:none">Sem cupom</button>
+    <p class="note">Um cupom por aposta. Regra de acúmulo com o acca boost: <span class="tg">[A DEFINIR]</span> (com Trading e CRM).</p></div>`;
+  }
+  if(S.sheet==='ticket'){
+    const t=S.ticket;
+    return `<div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div><div class="ticket"><b>Aposta feita ✓</b><br>${t.tipo} · ${t.n} seleç${t.n>1?'ões':'ão'}<br>Stake US$ ${f2(t.stake)} · Odd ${f2(t.odd)}<br>Retorno possível US$ ${f2(t.ret)}${t.cupom?`<br>Cupom: ${t.cupom}`:''}</div>
+    <button class="cta" data-a="close">Fechar</button></div>`;
+  }
+  const c=calc();const cp=S.cupom?COUPONS.find(x=>x.id===S.cupom):null;
+  const mult=S.mode==='multipla';const ap=acca();
+  const n=S.slip.length;
+  const sels=S.slip.map(x=>`<div class="sel-row"><div><b>${x.s}</b> · ${x.m}<small>${x.jogo}</small></div><div><b>${f2(x.odd)}</b><span class="x" data-a="rm:${x.k}">✕</span></div></div>`).join('');
+  return `<div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div>
+  <div class="chips" style="margin-bottom:8px"><span class="chip ${!mult?'on':''}" data-a="mode:simples">Simples</span><span class="chip ${mult?'on':''}" data-a="mode:multipla">Múltipla (${n})</span></div>
+  ${sels}
+  ${mult&&n<2?`<p class="note">Adicione pelo menos 2 seleções de eventos diferentes para a múltipla.</p>`:''}
+  ${mult&&n>=2?`<div class="row"><span class="mut">Odd total</span><b>${f2(totalOdd())}</b></div>
+  <div class="boost">Acca boost <span class="tg">[SIMULADO]</span>: ${ap?`+${ap}% sobre o ganho com ${n} seleções`:`a partir de 3 seleções`}
+   <div class="ladder">${LADDER.map(([k,v])=>`<div class="${n>=k&&(LADDER.find(z=>z[0]>n)?n<LADDER.find(z=>z[0]>n)[0]:true)&&n>=k?'on':''}">${k}+<br>${v}%</div>`).join('')}</div>
+   ${n<7?`<span class="note">Mais uma seleção sobe o bônus${n<3?' para 5%':''}.</span>`:'<span class="note">Bônus máximo da escala.</span>'}</div>`:''}
+  <button class="cpn" data-a="cupons"><div>${cp?`<b>${cp.nome}</b><br><small>${cp.tipo}</small>`:'<b>Selecionar cupom</b><br><small>3 cupons disponíveis</small>'}</div><span>›</span></button>
+  <div class="row"><span class="mut">Valor</span>${cp&&cp.id==='fb'?`<b>US$ ${f2(cp.valor)} (grátis)</b>`:`<input class="stake" id="stk" type="number" min="1" value="${S.stake}">`}</div>
+  ${c.boostCupom?`<div class="row"><span class="mut">Boost do cupom</span><b>+ US$ ${f2(c.boostCupom)}</b></div>`:''}
+  ${c.boostAcca?`<div class="row"><span class="mut">Acca boost</span><b>+ US$ ${f2(c.boostAcca)}</b></div>`:''}
+  ${c.extra?`<div class="row"><span class="mut">Crédito do cupom</span><b>+ US$ ${f2(c.extra)}</b></div>`:''}
+  <div class="row"><span class="mut">Retorno possível</span><b style="font-size:16px">US$ ${f2(c.ret+c.extra)}</b></div>
+  ${c.nota?`<p class="note">${c.nota}</p>`:''}
+  <button class="cta" data-a="bet" ${(mult&&n<2)||!n?'disabled':''}>Fazer aposta</button></div>`;
+}
+
+// Eventos
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a;
+  if(a==='odd'){const e=EVENTS.find(x=>x.id==t.dataset.e);toggle(e,t.dataset.m,t.dataset.s,parseFloat(t.dataset.o));return}
+  if(a.startsWith('tab:')){S.tab=a.slice(4);S.ev=null;S.menu=false}
+  else if(a.startsWith('ev:')){const e=EVENTS.find(x=>x.id==a.slice(3));S.tab='esportes';S.ev=e;S.etab='Principais'}
+  else if(a==='back'){S.ev=null}
+  else if(a.startsWith('sport:'))S.sport=a.slice(6);
+  else if(a.startsWith('et:'))S.etab=a.slice(3);
+  else if(a==='menu')S.menu=!S.menu;
+  else if(a==='perfil'){S.tab='perfil';S.menu=false}
+  else if(a.startsWith('pf:')){S.tab='perfil';S.perfil=a.slice(3);S.menu=false}
+  else if(a==='perfil-bets'){S.tab='perfil';S.perfil='apostas';S.ev=null}
+  else if(a==='open-slip')S.sheet='slip';
+  else if(a==='close'){S.sheet=null}
+  else if(a.startsWith('mode:')){S.mode=a.slice(5);if(S.mode==='simples'&&S.slip.length>1){S.slip=[S.slip[S.slip.length-1]]}}
+  else if(a==='cupons')S.sheet='cupons';
+  else if(a.startsWith('pick:')){const id=a.slice(5);S.cupom=id==='none'?null:id;S.sheet='slip'}
+  else if(a.startsWith('rm:')){S.slip=S.slip.filter(x=>x.k!==a.slice(3));if(!S.slip.length)S.sheet=null}
+  else if(a.startsWith('usar:')){S.cupom=a.slice(5);toast('Cupom selecionado. Ele aparece no cupom de apostas.')}
+  else if(a==='goacca'){S.tab='esportes';S.ev=null;S.mode='multipla';toast('Escolha 3 ou mais seleções de eventos diferentes.')}
+  else if(a==='bet'){
+    const c=calc();const cp=S.cupom?COUPONS.find(x=>x.id===S.cupom):null;
+    S.ticket={tipo:S.mode==='multipla'?'Múltipla':'Simples',n:S.slip.length,stake:c.stake,odd:c.odd,ret:c.ret+c.extra,cupom:cp?cp.nome:null};
+    S.bets.unshift({id:'N'+Date.now(),tipo:S.ticket.tipo+(S.mode==='multipla'?` (${S.slip.length})`:''),desc:S.slip.map(x=>x.s).join(', '),stake:c.stake,odd:c.odd,st:'open'});
+    S.slip=[];S.cupom=null;S.sheet='ticket';
+  }
+  else if(a==='cash'||a==='cash2'){toast('Cash out aceito (simulado).')}
+  else if(a==='stalefeed'){const b=$('#cashbtn');if(b){b.textContent='Aguardando preço… 5 s';b.disabled=true;toast('Feed parado há 5 s: botão desativado até o próximo preço.')}return}
+  else if(a==='ajuda')toast('Ajuda: chat com agente e perguntas frequentes.');
+  render();
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='stk'){S.stake=Math.max(1,parseFloat(ev.target.value)||1);const c=calc();const rows=document.querySelectorAll('.sheet .row b');}});
+document.addEventListener('change',ev=>{if(ev.target.id==='stk'){render()}});
+function toast(m){S.toast=m;setTimeout(()=>{S.toast=null;render()},2600)}
+function startPrice(){clearTimeout(priceTimer)}
+
+// Painel lateral
+function panel(){
+  const P=$('#panel');
+  if(view==='app'){
+    P.innerHTML=`<h3>O que é este protótipo</h3><p>Versão clicável do MVP de um sportsbook proprietário, baseada nas telas do Figma. Toque nos jogos, monte uma múltipla com 3 ou mais seleções e veja o acca boost subir. Abra o cupom e selecione um cupom em vez de ativar aposta grátis.</p>
+    <h3>O que testar</h3><p>1. Início, marque 3 odds de eventos diferentes.<br>2. Abra o cupom, vá em Múltipla e veja a escala do acca boost.<br>3. Toque em Selecionar cupom.<br>4. Perfil, Meus cupons e Minhas apostas (adiada e anulada).<br>5. Menu lateral (☰).<br>6. Evento ao vivo, simule o feed parado (cash out em 5 s).<br>7. Evento adiado: veja o aviso.</p>
+    <h3>Próprio x fornecedor</h3><p><b>Próprio:</b> futebol Tier 1 (principais ligas), preço do Trading da casa, feed só como fallback. Mercados: catálogo proposto do futebol Tier 1.<br><b>Fornecedor:</b> Tier 2 e local (outros esportes, ligas menores), feed primário. Liquidação dos resultados vem de contrato separado com outro fornecedor. Quais esportes e mercados entram em cada um: matriz de cobertura pendente [A DEFINIR].</p><p>Fora do MVP: Bet Builder e 2UP. Margens e preços são do Trading, fora do escopo do PM.</p>`;
+  } else {
+    const D=[['Cadastros com KYC',1500],['Depósitos',1161],['Apostas feitas',4834],['Cash outs aceitos',692],['Cupons aplicados',264]];
+    const max=4834;
+    P.innerHTML=`<h3>Mês de go live simulado (28 dias)</h3><p>Dados inventados, gerados por um script com semente fixa e enviados ao Amplitude como simulação (is_simulation=true). Nenhum dado real.</p>
+    <div class="kpi"><div><b>19.863</b><span>eventos enviados</span></div><div><b>1.500</b><span>jogadores simulados</span></div><div><b>4.834</b><span>apostas</span></div><div><b>US$ 123.660</b><span>stake total</span></div></div>
+    ${D.map(([l,v])=>`<div class="hbar"><span class="l">${l}</span><i style="width:${Math.max(4,v/max*200)}px"></i><b>${v.toLocaleString('pt-BR')}</b></div>`).join('')}
+    <h3 style="margin-top:12px">Cash out e preço</h3>
+    <div class="hbar"><span class="l">Aceitos</span><i style="width:${692/692*180}px"></i><b>692</b></div>
+    <div class="hbar"><span class="l">Sem preço novo (5 s)</span><i style="width:${311/692*180}px;background:var(--ac2)"></i><b>311</b></div>
+    <div class="hbar"><span class="l">Travados por evento</span><i style="width:${78/692*180}px;background:var(--red)"></i><b>78</b></div>
+    <p>Origem dos cadastros: 62% vêm do cassino da casa. 6% dos jogadores são sharp. Período simulado: 2 a 29/12 de 2026.</p>`;
+  }
+}
+let view='app';
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x===b));panel()});
+render();panel();
+</script>
+</body>
+</html>

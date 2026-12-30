@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifecycle Studio</title>
+<meta name="claude:search" content="Protótipo clicável de uma plataforma de CRM para casa de apostas: construtor visual de jornadas com gatilhos, esperas, condições, holdout, mensagens e bônus, agenda de campanhas, segmentos RFM e missões gamificadas de estudo. Alterna o vocabulário entre Optimove, Smartico, GR8 Tech e Customer.io. Parece um journey builder ou workflow builder de CEP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3f0,#121316);--panel:light-dark(#ffffff,#1b1d22);--ink:light-dark(#0f1115,#eceae6);--mute:light-dark(#5d6068,#a3a6ad);
+--line:light-dark(#dcdad4,#2e3138);--head:#0f1115;--headink:#f4f3f0;--acc:#ff5a36;--acc2:light-dark(#0e7c86,#4cc3cc);--soft:light-dark(#fff1ec,#2a1a15);--soft2:light-dark(#e6f4f5,#13282a);--ok:light-dark(#127a3a,#5fd38d);--warn:light-dark(#a35b00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--head);color:var(--headink);padding:14px max(2.5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+.brand h1{font-size:clamp(22px,3vw,30px)}
+.brand small{display:block;color:#b8b6b0;font-size:13px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;background:#1f2228;padding:4px;border-radius:12px}
+.modes button{border:0;background:none;color:#cfcdc7;padding:8px 12px;border-radius:9px;min-height:40px}
+.modes button[aria-pressed=true]{background:var(--headink);color:var(--head);font-weight:600}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav a{flex:none;color:#cfcdc7;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--ink);font-weight:600}
+.xpbar{display:flex;align-items:center;gap:10px;font-size:13px;color:#cfcdc7}
+.xpbar .track{width:120px;height:8px;background:#2c3038;border-radius:9px;overflow:hidden}
+.xpbar .fill{height:100%;background:var(--acc)}
+main{padding:16px max(2.5vw,16px) 40px}
+.view{display:none}.view.on{display:block}
+.note{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:18px;margin-bottom:8px}
+.card h3{font-size:15px;margin:10px 0 6px}
+.jl{display:flex;flex-direction:column;gap:6px}
+.jl button{text-align:left;border:1px solid var(--line);background:none;border-radius:10px;padding:10px;min-height:44px}
+.jl button.on{border-color:var(--acc);background:var(--soft)}
+.jl .st{font-size:12px;color:var(--mute);display:block}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;min-height:40px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.s{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h2{font-size:22px;margin-right:auto}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft2);color:var(--acc2);font-weight:600}
+.pill.live{background:var(--acc);color:#fff}
+.canvas{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 12px;overflow-x:auto;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
+.flow{display:flex;flex-direction:column;align-items:center;min-width:max-content;margin:0 auto}
+.node{width:230px;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;text-align:left;position:relative;display:block}
+.node.sel{border-color:var(--acc);box-shadow:0 0 0 4px var(--soft)}
+.node .k{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.node .t{font-weight:600;display:block;margin-top:2px;overflow-wrap:anywhere}
+.node .d{font-size:13px;color:var(--mute);display:block;overflow-wrap:anywhere}
+.node .cnt{position:absolute;right:-10px;top:-10px;background:var(--acc2);color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.c-trigger{border-left:6px solid #ff5a36}.c-wait{border-left:6px solid #8a8d95}.c-cond,.c-split{border-left:6px solid #7a5cff}
+.c-email,.c-push,.c-sms,.c-inapp,.c-webhook{border-left:6px solid #0e7c86}.c-offer,.c-mission,.c-shop{border-left:6px solid #e0a100}.c-goal{border-left:6px solid #127a3a}.c-exit{border-left:6px solid #444}
+.line{width:2px;height:16px;background:var(--mute)}
+.add{width:28px;height:28px;border-radius:50%;border:2px dashed var(--mute);background:var(--panel);color:var(--mute);line-height:1;font-size:18px;display:grid;place-items:center;padding:0}
+.add:hover{border-color:var(--acc);color:var(--acc)}
+.branches{display:flex;align-items:stretch}
+.br{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 9px}
+.br::before,.br::after{content:'';position:absolute;left:0;right:0;border-top:2px solid var(--mute)}
+.br::before{top:0}.br::after{bottom:0}
+.br:first-child::before,.br:first-child::after{left:50%}.br:last-child::before,.br:last-child::after{right:50%}
+.br .fill{flex:1;width:2px;min-height:16px;background:var(--mute)}
+.br .lab{font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin-top:-1px}
+.end{font-size:12px;color:var(--mute);padding:4px 10px;border:1px dashed var(--line);border-radius:8px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+input,select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:40px}
+textarea{min-height:64px}
+.chk{list-style:none;padding:0;margin:6px 0}
+.chk li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}
+.chk .y{color:var(--ok);font-weight:700}.chk .n{color:var(--warn);font-weight:700}
+.tip{background:var(--soft2);border-radius:10px;padding:10px;font-size:14px;margin-top:10px}
+.tip b{color:var(--acc2)}
+.voz{background:var(--soft);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.score{font-family:"Space Grotesk";font-size:34px;font-weight:700;color:var(--acc)}
+.sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.sim div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sim b{font-family:"Space Grotesk";font-size:24px;display:block}
+.sim span{font-size:13px;color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:18px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.pal button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:56px}
+.pal button small{display:block;color:var(--mute);font-size:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:96px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.day.x{opacity:.35}
+.day .n{font-size:12px;font-weight:600;color:var(--mute)}
+.chip{font-size:12px;border-radius:6px;padding:3px 6px;background:var(--soft);border:0;text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.r{background:var(--soft2)}
+@media(max-width:700px){.day{min-height:64px}.chip{font-size:11px;padding:2px 4px}}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.rows .r{display:grid;grid-template-columns:170px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rows .r .b{height:14px;background:var(--acc2);border-radius:4px}
+.rows .r .v{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-width:600px){.rows .r{grid-template-columns:110px minmax(0,1fr) 60px}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr) 44px;gap:6px;margin-top:6px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.m.done{border-color:var(--ok)}
+.m .xp{font-family:"Space Grotesk";font-weight:700;color:var(--acc)}
+.m.done .xp{color:var(--ok)}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--head);color:var(--headink);border-radius:16px;padding:18px;margin-bottom:16px}
+.hero .lvl{font-family:"Space Grotesk";font-size:48px;font-weight:700;color:var(--acc);line-height:1}
+.hero .big{flex:1 1 260px}
+.hero .track{height:12px;background:#2c3038;border-radius:9px;overflow:hidden;margin-top:8px}
+.hero .fill{height:100%;background:var(--acc)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{border:1px solid #3a3e46;border-radius:99px;padding:4px 10px;font-size:13px;color:#8a8d95}
+.badge.on{border-color:var(--acc);color:#fff;background:#2a1712}
+.doc a{color:var(--acc2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--head);color:var(--headink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.belt{display:flex;gap:0;overflow-x:auto;padding:6px 2px 14px}
+.stage{flex:1 0 170px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;text-align:left;position:relative;margin-right:26px;min-height:96px}
+.stage:not(:last-child)::after{content:"";position:absolute;right:-26px;top:50%;width:26px;height:2px;background:var(--acc)}
+.stage:not(:last-child)::before{content:"";position:absolute;right:-27px;top:calc(50% - 4px);border-left:8px solid var(--acc);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.stage.on{border-color:var(--acc);background:var(--soft)}
+.stage b{display:block;font-family:"Space Grotesk",Inter,sans-serif}.stage small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px}
+.chip.x{border-color:var(--warn);color:var(--warn)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:8px 0}
+.bars div{flex:1;background:var(--acc2);border-radius:6px 6px 0 0;position:relative;min-height:2px}
+.bars span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.fld{display:inline-flex;flex-direction:column;margin:0 12px 8px 0;font-size:12px;color:var(--mute)}.fld input,.fld select{width:130px}
+.kpi{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 8px 8px 0;min-width:150px}.kpi b{display:block;font-size:20px;font-family:"Space Grotesk",Inter,sans-serif}.kpi small{color:var(--mute)}
+.kill{border:2px solid var(--warn);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 15 L8 9 L11 12 L17 4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h1>Lifecycle Studio</h1><small>BetTF · Sportsbook + Cassino · Go-Live 01/02/2027 · rascunho com dados fictícios</small></div>
+    </div>
+    <div class="modes" id="modes" role="group" aria-label="Plataforma"></div>
+    <div class="xpbar"><span id="lvlTxt">Nível 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 XP</span></div>
+  </div>
+  <nav id="nav">
+    <a href="#esteira" data-v="esteira">Esteira</a>
+    <a href="#jornadas" data-v="jornadas">Jornadas</a>
+    <a href="#agenda" data-v="agenda">Agenda de campanhas</a>
+    <a href="#cenarios" data-v="cenarios">Cenários de retenção</a>
+    <a href="#segmentos" data-v="segmentos">Segmentos e RFM</a>
+    <a href="#executivo" data-v="executivo">Executive View</a>
+    <a href="#analytics" data-v="analytics">Campaign Analytics</a>
+    <a href="#integracoes" data-v="integracoes">Integrações</a>
+    <a href="#missoes" data-v="missoes">Missões do estudo</a>
+  </nav>
+</header>
+<div class="card" style="margin:10px 12px 0"><label for="gLic" style="display:inline">Licença da operação</label>
+  <select id="gLic" style="max-width:260px"><option value="an">Anjouan (AOFA)</option><option value="cw">Curaçao (CGA/LOK)</option></select>
+  <div id="gLicOut" class="note" style="margin-top:6px"></div></div>
+
+<main>
+  <section class="view" id="v-jornadas">
+    <div class="grid">
+      <aside class="card">
+        <h2 id="jlTitle">Jornadas</h2>
+        <div class="jl" id="jlist"></div>
+        <button class="btn" id="newJ" style="width:100%;margin-top:10px">+ Nova jornada</button>
+        <h3>Configuração</h3>
+        <label for="jName">Nome</label><input id="jName">
+        <label for="jLic">Licença do domínio</label>
+        <select id="jLic"><option value="cw">Curaçao (CGA)</option><option value="an">Anjouan (AOFA)</option><option value="both">Curaçao + Anjouan</option></select>
+        <label for="jCap">Frequency cap (mensagens por semana)</label><input id="jCap" type="number" min="0" max="30">
+        <label for="jQuiet">Janela de silêncio</label><input id="jQuiet" placeholder="22h às 9h">
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="jGeo" type="checkbox" style="width:20px;min-height:20px"> Suprimir países não permitidos pela licença</label>
+      </aside>
+
+      <div>
+        <div class="bar">
+          <h2 id="jTitle"></h2><span class="pill" id="jStatus"></span>
+          <button class="btn" id="undo" title="Desfazer">Desfazer</button>
+          <button class="btn s" id="simBtn">Simular 10.000 jogadores</button>
+          <button class="btn p" id="actBtn">Ativar</button>
+        </div>
+        <div class="canvas"><div class="flow" id="flow"></div></div>
+        <div class="sim" id="simOut"></div>
+        <p class="note">Dados de exemplo. A simulação usa taxas fictícias para ensinar a ler holdout e lift, não prevê resultado real.</p>
+      </div>
+
+      <aside>
+        <div class="card" id="insp"></div>
+        <div class="card" style="margin-top:16px">
+          <h2 id="ckTitle">Checklist de ativação</h2>
+          <ul class="chk" id="chk"></ul>
+          <div class="voz" id="voz"></div>
+        </div>
+        <div class="card doc" style="margin-top:16px" id="howto"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-agenda">
+    <div class="bar"><h2>Fevereiro de 2027</h2><span class="note" id="agNote"></span><button class="btn p" id="newC">+ Agendar campanha</button></div>
+    <div class="two">
+      <div>
+        <div class="cal" id="cal"></div>
+        <p class="note">Clique num dia para agendar ou numa campanha para editar. Datas de eventos são exemplos: confirme o calendário esportivo antes de usar.</p>
+      </div>
+      <div class="card">
+        <h2>Campanhas do mês</h2>
+        <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Data</th><th>Campanha</th><th>Segmento</th><th>Canal</th><th>Oferta</th></tr></thead><tbody></tbody></table></div>
+        <div class="tip" id="agTip"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-segmentos">
+    <div class="two">
+      <div class="card">
+        <h2>Base por fase do lifecycle</h2>
+        <div class="rows" id="lc"></div>
+        <p class="note">Base fictícia de 48.200 jogadores no dia 30 do mês live.</p>
+        <h2 style="margin-top:18px">Células RFM</h2>
+        <div class="scroll"><table class="stack" id="rfm"><thead><tr><th>Célula</th><th>Regra (R · F · M)</th><th>Jogadores</th><th>Ação sugerida</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Criar segmento</h2>
+        <label for="sName">Nome do segmento</label><input id="sName" placeholder="Ex.: Apostador de futebol sem depósito há 10 dias">
+        <div id="rules"></div>
+        <button class="btn" id="addRule" style="margin-top:8px">+ Condição</button>
+        <div class="tip">Tamanho estimado: <b id="sSize">0</b> jogadores</div>
+        <button class="btn p" id="saveSeg" style="margin-top:10px">Salvar segmento</button>
+        <h3>Segmentos salvos</h3>
+        <ul class="chk" id="segList"></ul>
+        <p class="note">Segmentos salvos aparecem como gatilho nas jornadas e como público na agenda.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-esteira">
+    <div class="card"><h2>Esteira do ciclo de vida</h2>
+      <p class="note">Clique numa etapa para ver as jornadas e as campanhas agendadas dela. As jornadas em rascunho vêm do workspace BetTF na Customer.io (leitura). Rascunho com dados fictícios.</p>
+      <div class="belt" id="belt"></div>
+      <div id="stagePanel"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-cenarios">
+    <div class="card"><h2>Cenários de retenção (M1 a M12)</h2>
+      <p class="note">Modelo para planejar com o business case do financeiro. A meta de 35% no mês 6 é do estudo. As outras linhas da curva, a base mensal e o ARPU são <b>hipóteses ilustrativas a calibrar</b>, não dados.</p>
+      <div id="rtIn"></div><div id="rtOut"></div></div>
+  </section>
+
+  <section class="view" id="v-integracoes">
+    <div class="card"><h2>Integrações e ponte com o Claude</h2>
+      <p class="note">Como o Studio e o Claude conversam com a plataforma de CRM. Regras: leitura primeiro, escrita só com aprovação humana, tudo registrado.</p>
+      <h3>Customer.io (BetTF, US): conectado, somente leitura</h3><div class="chips" id="cioList"></div>
+      <h3>Modos de ponte</h3>
+      <table><thead><tr><th>Modo</th><th>O que faz</th><th>Controle</th></tr></thead><tbody>
+      <tr><td>1. Arquivo (CSV)</td><td>Importa base ou resultado, calcula RFM e segmentos, devolve lista para subir manualmente</td><td>Funciona com qualquer plataforma</td></tr>
+      <tr><td>2. API só leitura</td><td>Lê jornadas, segmentos e métricas e mostra no Studio</td><td>Sem escrita</td></tr>
+      <tr><td>3. API com aprovação</td><td>Claude propõe a mudança (dry run), você aprova, ele aplica no rascunho</td><td>Nunca publica sozinho</td></tr>
+      <tr><td>4. Agente de disparo</td><td>Executa campanhas aprovadas dentro de limites</td><td>Teto de envio, lista de países, kill-switch, log</td></tr></tbody></table>
+      <h3>Kill-switch (simulação local)</h3>
+      <div class="kill"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kill" style="width:20px;min-height:20px"> Pausar todas as campanhas e expirar bônus abertos</label><p class="note">Só o time interno usa. No uso real ele chama a API da plataforma e o sistema de bônus.</p></div>
+      <h3>Log de auditoria</h3><ul id="audit" class="note"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="v-executivo">
+    <div class="card"><h2>Executive View · metas do primeiro ano</h2>
+      <p class="note">Rascunho com metas do estudo. Sem dados reais: os resultados ficam vazios até haver base.</p>
+      <table><thead><tr><th>Indicador</th><th>Meta do estudo</th><th>Resultado</th></tr></thead><tbody>
+      <tr><td>Retenção no mês 6 (da 1ª aposta qualificada)</td><td>35% (meta compartilhada com canais de aquisição)</td><td>aguardando dados</td></tr>
+      <tr><td>Bônus sobre GGR (nunca NGR)</td><td>schedule 28 a 32%, teto 35%; anual 32 a 34%; 40% só em alta performance</td><td>aguardando dados</td></tr>
+      <tr><td>Segmentação correta ao fim do early life</td><td>90%</td><td>aguardando dados</td></tr>
+      <tr><td>Holdout</td><td>15% (10 a 20%)</td><td>-</td></tr>
+      <tr><td>Campanhas para os grandes eventos do ano</td><td>todas cobertas</td><td>ver Agenda</td></tr>
+      <tr><td>Reativação semestral (lapsed e lost 120/180 dias)</td><td>a partir do fim do 1º semestre</td><td>-</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="view" id="v-analytics">
+    <div class="card"><h2>Campaign Analytics · early life e campanhas</h2>
+      <p class="note">Rascunho com valores de referência a confirmar nas cenas de bônus e de campanhas. Sem dados reais.</p>
+      <h3>Early Life (30 dias): bloco de campanhas</h3>
+      <table><thead><tr><th>Campanha</th><th>Gatilho</th><th>Oferta de referência</th><th>Meta</th></tr></thead><tbody>
+      <tr><td>Welcome FTD</td><td>1º depósito qualificado</td><td>100% até 150, rollover 30x, validade 7 dias</td><td>conversão ao STD</td></tr>
+      <tr><td>Welcome STD</td><td>2º depósito</td><td>75% até 120</td><td>conversão ao TTD</td></tr>
+      <tr><td>Welcome TTD</td><td>3º depósito</td><td>50% até 100</td><td>3º depósito dentro de 30 dias</td></tr>
+      <tr><td>Segmentação em 3 janelas</td><td>cadastro/1º depósito, 48h, 7 dias</td><td>-</td><td>90% corretos no 7º dia</td></tr>
+      </tbody></table>
+      <h3>Métricas por campanha</h3>
+      <p class="note">ARPU, resgates, mensagens enviadas, canais por segmento, torneios e tag do canal de aquisição. Atribuição em 48h, 7, 15 e 30 dias. Campanhas programadas e campanhas RFM entram aqui quando a base existir.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-missoes">
+    <div class="hero">
+      <div><div class="lvl" id="hLvl">1</div><div class="note" style="color:#b8b6b0">nível</div></div>
+      <div class="big"><h2 id="hTitle">CRM Analyst</h2><div class="track"><div class="fill" id="hFill"></div></div><div class="note" style="color:#b8b6b0;margin-top:6px" id="hTxt"></div></div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="ms" id="ms"></div>
+    <p class="note" style="margin-top:12px">As missões se completam sozinhas conforme você usa o estúdio. Cada uma exercita um requisito das vagas de CRM / Lifecycle Manager.</p>
+  </section>
+</main>
+
+<dialog id="dPal"><div class="dlg"><h2>Adicionar bloco</h2><p class="note" id="palNote"></p><div class="pal" id="pal"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="palX">Cancelar</button></div></div></dialog>
+<dialog id="dCamp"><form class="dlg" id="fCamp"><h2 id="cTitle">Agendar campanha</h2>
+  <label for="cName">Nome</label><input id="cName" required>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="cDate">Data</label><input id="cDate" type="date" min="2027-02-01" max="2027-02-28" required></div><div><label for="cTime">Horário</label><input id="cTime" type="time" value="18:00"></div></div>
+  <label for="cSeg">Segmento</label><select id="cSeg"></select>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="cCh">Canal</label><select id="cCh"><option>Email</option><option>Push</option><option>SMS</option><option>In-app</option><option>Email + Push</option></select></div>
+  <div><label for="cOffer">Oferta</label><select id="cOffer"><option>Sem oferta</option><option>Free bet</option><option>Odds boost</option><option>Free spins</option><option>Cashback</option><option>Bônus de recarga</option><option>Torneio</option></select></div></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="cRec" type="checkbox" style="width:20px;min-height:20px"> Repetir toda semana neste dia</label>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="cHold" type="checkbox" style="width:20px;min-height:20px" checked> Grupo de controle de 15%</label>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="cDel">Excluir</button><button type="button" class="btn" id="cX">Cancelar</button><button class="btn p">Salvar</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---------- plataformas ---------- */
+const MODES={
+ optimove:{name:'Optimove',journey:'Stream',journeys:'Streams',checklist:'Activation checklist',
+  lab:{trigger:'Target group / Trigger split',wait:'Wait until day',cond:'Attribute split',split:'Treatments + control group',email:'Email',push:'Mobile push',sms:'SMS',inapp:'Web pop-up',offer:'Promo code / bônus',goal:'Objetivo KPI',exit:'Exit criteria',webhook:'Webhook',mission:'Optimove Gamify: missão',shop:'Loja de pontos'},
+  hide:['shop'],
+  how:'No Optimove a jornada vira um <b>Stream</b>: você escolhe o <b>target group</b>, define o objetivo (KPI ou migração entre fases do lifecycle), monta campanhas por canal e usa <b>Trigger split</b>, <b>Attribute split</b> e <b>Response split</b>. Recomendam grupo de controle em toda campanha, e o frequency cap vale só para o grupo de teste. Salve antes de ativar: o canvas não salva sozinho.',
+  docs:[['Optimove Academy: como montar um Stream','https://academy.optimove.com/hc/en-us/articles/8717995904285-How-to-Build-a-Stream']]},
+ smartico:{name:'Smartico',journey:'Automation rule',journeys:'Automation rules',checklist:'Checklist antes de publicar',
+  lab:{trigger:'Evento em tempo real',wait:'Delay',cond:'Condição',split:'Split A/B + controle',email:'Email',push:'Push',sms:'SMS',inapp:'Popup',offer:'Bônus (free bet / spins)',goal:'Meta',exit:'Saída',webhook:'Webhook',mission:'Missão',shop:'Loja de pontos'},
+  hide:[],
+  how:'A Smartico junta CRM e gamificação. As regras de automação reagem a <b>eventos em tempo real</b> (login, depósito, aposta) e podem dar <b>pontos</b>, abrir <b>missões</b>, torneios, níveis, mini-games como roleta e a loja de pontos. Bom para jornadas de ativação: a missão vira o próprio incentivo.',
+  docs:[['iGaming Business: CRM e gamificação na Smartico','https://igamingbusiness.com/marketing-affiliates/crm/smartico-unlock-the-power-of-crm-and-gamification'],['European Gaming: gamificação no CRM','https://europeangaming.eu/portal/latest-news/2021/06/16/94427/how-smartico-gamification-can-spice-up-your-crm/']]},
+ gr8:{name:'GR8 Tech',journey:'Campaign',journeys:'Campaigns',checklist:'Checklist da campanha',
+  lab:{trigger:'Event source / webhook',wait:'Espera',cond:'Condição',split:'Controle',email:'Email',push:'Push',sms:'SMS',inapp:'Promo lobby',offer:'FreeBet',goal:'Meta',exit:'Saída',webhook:'API / webhook',mission:'Item gamificado',shop:'CRM Bonus Shop'},
+  hide:['mission'],
+  how:'No CRM da GR8 Tech a força é o <b>motor de bônus</b> dentro da plataforma de sportsbook. A <b>FreeBet</b> tem validade, esportes elegíveis, live ou prematch, simples ou múltipla, odd máxima e valor. O jogador entra na campanha por CSV, data warehouse, código, API, segmento AMS ou webhook, e vê a oferta no <b>promo lobby</b> e no betslip. A <b>Bonus Shop</b> troca moeda virtual por free bets e free spins.',
+  docs:[['iGaming Business: iFrame CRM e FreeBets','https://igamingbusiness.com/company-news/gr8-tech-iframe-crm-a-new-bonus-system'],['SBC News: CRM Bonus Shop','https://sbcnews.co.uk/marketing/2025/08/14/gr8-tech-bonus-crm/']]},
+ customerio:{name:'Customer.io',journey:'Campaign workflow',journeys:'Campaigns',checklist:'Review antes de Start',
+  lab:{trigger:'Trigger: segmento ou evento',wait:'Time delay / Wait until',cond:'True/False branch',split:'Random cohort branch',email:'Email',push:'Push',sms:'SMS',inapp:'In-app',offer:'Webhook de bônus',goal:'Conversion goal',exit:'Exit conditions',webhook:'Send webhook',mission:'Missão',shop:'Loja'},
+  hide:['mission','shop'],
+  how:'No Customer.io a jornada é um <b>workflow</b> de campanha: trigger por segmento ou evento, <b>time delays</b>, branches <b>True/False</b>, <b>Multi-split</b> e <b>Random cohort</b> (ótimo para holdout), <b>exit conditions</b> e <b>conversion goal</b>. Não tem motor de bônus de iGaming: a oferta sai por <b>webhook</b> para a plataforma de apostas.',
+  docs:[['Customer.io: workflow builder','https://docs.customer.io/journeys/workflow-builder/'],['Customer.io: tipos de branch','https://docs.customer.io/messaging/send/workflows/branches']]}
+};
+const TYPES={
+ trigger:{c:'#ff5a36',desc:'Quem entra e quando'},wait:{c:'#8a8d95',desc:'Espera um tempo ou até um evento'},
+ cond:{c:'#7a5cff',desc:'Divide por regra: sim ou não'},split:{c:'#7a5cff',desc:'Divide ao acaso: tratamento e holdout'},
+ email:{c:'#0e7c86',desc:'Mensagem por email'},push:{c:'#0e7c86',desc:'Notificação no app'},sms:{c:'#0e7c86',desc:'Mensagem de texto'},inapp:{c:'#0e7c86',desc:'Mensagem dentro do site ou app'},
+ webhook:{c:'#0e7c86',desc:'Chama outra ferramenta'},offer:{c:'#e0a100',desc:'Free bet, free spins, cashback'},mission:{c:'#e0a100',desc:'Desafio com recompensa'},shop:{c:'#e0a100',desc:'Moeda virtual trocada por bônus'},
+ goal:{c:'#127a3a',desc:'O que conta como conversão'},exit:{c:'#444',desc:'Tira o jogador da jornada'}
+};
+const EVENTS=['Cadastro concluído','KYC aprovado','Primeiro depósito (FTD)','Depósito','Aposta liquidada','Sem login há 14 dias','Sem atividade há 60 dias','Entrou no segmento'];
+const LC=[['Cadastro sem FTD',9400],['FTD nos últimos 7 dias',3100],['Ativo (8 a 30 dias)',14800],['Em risco (sem jogo 8 a 14 dias)',6200],['Churn (sem jogo 15+ dias)',11900],['VIP',2800]];
+const RFM=[['Campeões','R5 · F4-5 · M4-5',1900,'Reconhecer, VIP, sem bônus caro'],['Leais','R3-5 · F3-5 · M2-4',5600,'Missões, cross-sell Sports↔Cassino'],['Novos promissores','R4-5 · F1 · M1-2',4200,'Jornada FTD→2º depósito'],['Precisam de atenção','R3 · F2-3 · M2-3',5100,'Odds boost no esporte preferido'],['Em risco','R2 · F3-5 · M3-5',3400,'Win-back com cashback e holdout'],['Hibernando','R1 · F1-2 · M1-2',8900,'Reativação barata, email apenas']];
+const FIELDS=['Último depósito (dias)','Nº de depósitos','Produto preferido','Esporte preferido','Valor depositado (USD)','País','Nível de loyalty'];
+const OPS=['maior que','menor que','igual a','diferente de'];
+
+/* ---------- estado ---------- */
+const N=(type,data={})=>({id:uid(),type,data});
+function seed(){
+ const onb={id:'j1',name:'Onboarding Reg → KYC → FTD',status:'Rascunho',lic:'both',cap:5,quiet:'22h às 9h',rg:true,geo:true,nodes:[
+  N('trigger',{event:'Cadastro concluído',filter:'Todos os países permitidos pela licença'}),
+  N('email',{title:'Boas-vindas + como verificar a conta'}),
+  N('wait',{n:24,u:'horas'}),
+  N('cond',{rule:'KYC aprovado?',rate:55,branches:[
+    {label:'Sim',nodes:[N('push',{title:'Conta verificada: escolha sua oferta'}),N('offer',{kind:'Bônus de depósito',value:'100% até 50 USD',wager:'10x',valid:'7 dias'})]},
+    {label:'Não',nodes:[N('sms',{title:'Falta um passo: envie seu documento'}),N('exit',{why:'Sem KYC em 72 h, vai para o fluxo de suporte'})]}]}),
+  N('goal',{metric:'Primeiro depósito (FTD)',days:7})]};
+ const ftd={id:'j2',name:'FTD → 2º depósito',status:'Rascunho',lic:'cw',cap:4,quiet:'22h às 9h',rg:true,geo:true,nodes:[
+  N('trigger',{event:'Primeiro depósito (FTD)',filter:''}),
+  N('split',{pct:15,branches:[
+    {label:'Tratamento',nodes:[N('wait',{n:2,u:'dias'}),N('push',{title:'Seu jogo de hoje com odds turbinadas'}),N('offer',{kind:'Free bet',value:'10 USD',wager:'1x',valid:'3 dias'})]},
+    {label:'Holdout',nodes:[N('end',{})]}]}),
+  N('goal',{metric:'Segundo depósito',days:10})]};
+ const wb={id:'j3',name:'Win-back 60 dias',status:'Rascunho',lic:'an',cap:3,quiet:'',rg:false,geo:false,nodes:[N('trigger',{event:'Sem atividade há 60 dias',filter:''}),N('email',{title:'Sentimos sua falta'})]};
+ return {mode:'optimove',cur:'j1',sel:null,journeys:[onb,ftd,wb],
+  camps:[
+   {id:uid(),name:'Go-Live: abertura da casa',date:'2027-02-01',time:'12:00',seg:'Base inteira',ch:'Email + Push',offer:'Sem oferta',rec:false,hold:false},
+   {id:uid(),name:'Reload de segunda',date:'2027-02-08',time:'10:00',seg:'Ativo (8 a 30 dias)',ch:'Email',offer:'Bônus de recarga',rec:true,hold:true},
+   {id:uid(),name:'Final de futebol americano: odds boost',date:'2027-02-14',time:'17:00',seg:'Leais',ch:'Push',offer:'Odds boost',rec:false,hold:true},
+   {id:uid(),name:'Champions: noite europeia',date:'2027-02-16',time:'15:00',seg:'Precisam de atenção',ch:'Push',offer:'Free bet',rec:false,hold:true}],
+  segs:[],seen:{optimove:1},sims:0,activated:0,usedMission:0,usedFreebet:0,claimed:{}};
+}
+let S, undo=[];
+const save=()=>{try{localStorage.setItem('lifecycle-studio.v1',JSON.stringify(S))}catch(e){}};
+const push=()=>{undo.push(JSON.stringify(S));if(undo.length>50)undo.shift()};
+const J=()=>S.journeys.find(j=>j.id===S.cur)||S.journeys[0];
+const M=()=>MODES[S.mode];
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* árvore: caminho = lista de [índice, ramo] */
+function walk(list,fn,parent){list.forEach((n,i)=>{fn(n,list,i);(n.data.branches||[]).forEach(b=>walk(b.nodes,fn,n))})}
+function find(id){let r=null;walk(J().nodes,(n,list,i)=>{if(n.id===id)r={n,list,i}});return r}
+function all(){const a=[];walk(J().nodes,n=>a.push(n));return a}
+
+/* ---------- render: cabeçalho ---------- */
+function renderModes(){
+ $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-pressed="${S.mode===k}">${m.name}</button>`).join('');
+}
+function label(t){return M().lab[t]||t}
+function nodeText(n){
+ const d=n.data;
+ switch(n.type){
+  case 'trigger':return [d.event||'Escolha o gatilho',d.filter];
+  case 'wait':return [`${d.n||1} ${d.u||'dias'}`,d.until?`ou até: ${d.until}`:''];
+  case 'cond':return [d.rule||'Defina a regra',`${d.rate??50}% esperado em Sim`];
+  case 'split':return [`Holdout de ${d.pct??10}%`,'Divisão aleatória'];
+  case 'email':case 'push':case 'sms':case 'inapp':return [d.title||'Sem título',d.body||''];
+  case 'webhook':return [d.url||'Endpoint',''];
+  case 'offer':return [`${d.kind||'Oferta'} ${d.value||''}`.trim(),[d.wager&&`rollover ${d.wager}`,d.valid&&`validade ${d.valid}`,d.sports&&d.sports,d.line&&d.line,d.btype&&d.btype,d.maxodd&&`odd máx. ${d.maxodd}`].filter(Boolean).join(' · ')];
+  case 'mission':return [d.name||'Missão',d.goal?`${d.goal} → ${d.reward||''}`:''];
+  case 'shop':return [d.item||'Item da loja',d.price?`${d.price} moedas`:''];
+  case 'goal':return [d.metric||'Defina a conversão',`janela de ${d.days||7} dias`];
+  case 'exit':return ['Sai da jornada',d.why||''];
+ }
+ return ['',''];
+}
+function nodeHTML(n,cnt){
+ if(n.type==='end')return `<div class="end">Sem mensagens</div>`;
+ const [t,d]=nodeText(n);
+ return `<button class="node c-${n.type}${S.sel===n.id?' sel':''}" data-id="${n.id}">${cnt!=null?`<span class="cnt">${cnt.toLocaleString('pt-BR')}</span>`:''}<span class="k"><span class="dot" style="background:${TYPES[n.type].c}"></span>${esc(label(n.type))}</span><span class="t">${esc(t)}</span>${d?`<span class="d">${esc(d)}</span>`:''}</button>`;
+}
+function listHTML(list,pid,bi){
+ let h=`<div class="line"></div><button class="add" data-add="${pid}|${bi}|0" aria-label="Adicionar bloco">+</button>`;
+ list.forEach((n,i)=>{
+  h+=`<div class="line"></div>`+nodeHTML(n,SIM?.[n.id]);
+  if(n.data.branches){
+   h+=`<div class="line"></div><div class="branches">`+n.data.branches.map((b,k)=>`<div class="br"><span class="lab">${esc(b.label)}${SIM?.[n.id+'_'+k]!=null?' · '+SIM[n.id+'_'+k].toLocaleString('pt-BR'):''}</span>${listHTML(b.nodes,n.id,k)}<div class="fill"></div></div>`).join('')+`</div>`;
+  }
+  h+=`<div class="line"></div><button class="add" data-add="${pid}|${bi}|${i+1}" aria-label="Adicionar bloco">+</button>`;
+ });
+ return h;
+}
+let SIM=null;
+function renderJourney(){
+ const j=J(),m=M();
+ $('jlTitle').textContent=m.journeys;
+ $('newJ').textContent='+ Criar '+m.journey;
+ $('jlist').innerHTML=S.journeys.map(x=>`<button data-j="${x.id}" class="${x.id===j.id?'on':''}">${esc(x.name)}<span class="st">${esc(x.status)} · ${countNodes(x)} blocos</span></button>`).join('');
+ $('jTitle').textContent=j.name;
+ $('jStatus').textContent=j.status;$('jStatus').className='pill'+(j.status==='Ativa'?' live':'');
+ $('jName').value=j.name;$('jLic').value=j.lic;$('jCap').value=j.cap;$('jQuiet').value=j.quiet;$('jGeo').checked=j.geo;
+ $('flow').innerHTML=listHTML(j.nodes,'root',0)+`<div class="line"></div><div class="end">Fim</div>`;
+ $('actBtn').textContent=j.status==='Ativa'?'Pausar':'Ativar';
+ $('undo').disabled=!undo.length;
+ $('ckTitle').textContent=m.checklist;
+ renderInspector();renderChecklist();
+ $('howto').innerHTML=`<h2>Como funciona no ${m.name}</h2><p style="margin:0">${m.how}</p><p class="note" style="margin-bottom:0">Docs: ${m.docs.map(d=>`<a href="${d[1]}" target="_blank" rel="noopener">${esc(d[0])}</a>`).join(' · ')}</p>`;
+}
+function countNodes(j){let c=0;walk(j.nodes,n=>{if(n.type!=='end')c++});return c}
+
+/* ---------- inspector ---------- */
+function F(id,lab,val,type='text',opts){
+ if(opts)return `<label for="f_${id}">${lab}</label><select id="f_${id}" data-f="${id}">${opts.map(o=>`<option${o==val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(type==='area')return `<label for="f_${id}">${lab}</label><textarea id="f_${id}" data-f="${id}">${esc(val)}</textarea>`;
+ return `<label for="f_${id}">${lab}</label><input id="f_${id}" data-f="${id}" type="${type}" value="${esc(val)}">`;
+}
+function renderInspector(){
+ const f=S.sel&&find(S.sel);
+ if(!f){$('insp').innerHTML=`<h2>Bloco</h2><p class="note" style="margin:0">Clique num bloco do fluxo para editar, ou no <b>+</b> para adicionar um novo. Comece pelo gatilho, coloque um holdout e termine com uma meta.</p>`;return}
+ const n=f.n,d=n.data;let h=`<h2>${esc(label(n.type))}</h2><p class="note" style="margin:0">${TYPES[n.type].desc}</p>`;
+ const segNames=S.segs.map(s=>'Segmento: '+s.name);
+ switch(n.type){
+  case 'trigger':h+=F('event','Evento ou segmento de entrada',d.event,'',[...EVENTS,...RFM.map(r=>'Célula RFM: '+r[0]),...segNames])+F('filter','Filtro extra',d.filter||'');break;
+  case 'wait':h+=F('n','Quanto tempo',d.n??1,'number')+F('u','Unidade',d.u||'dias','',['minutos','horas','dias'])+F('until','Ou até o evento (opcional)',d.until||'');break;
+  case 'cond':h+=F('rule','Regra',d.rule||'')+F('rate','% esperado em Sim (para simular)',d.rate??50,'number');break;
+  case 'split':h+=F('pct','Tamanho do holdout (%)',d.pct??10,'number')+`<div class="tip">Com 10.000 jogadores e holdout de ${d.pct??10}%, ${Math.round(10000*(d.pct??10)/100).toLocaleString('pt-BR')} não recebem nada. Para detectar um lift de 2 p.p. sobre 20% com 80% de poder, cada grupo precisa de cerca de 6.000 jogadores.</div>`;break;
+  case 'email':case 'push':case 'sms':case 'inapp':h+=F('title','Título',d.title||'')+F('body','Texto',d.body||'','area')+F('cta','Botão / link',d.cta||'');break;
+  case 'webhook':h+=F('url','Endpoint',d.url||'')+F('payload','Payload',d.payload||'{"player_id":"{{id}}","bonus":"FREEBET10"}','area');break;
+  case 'offer':
+   h+=F('kind','Tipo',d.kind||'Free bet','',['Free bet','Free spins','Cashback','Bônus de depósito','Odds boost','Bônus de recarga'])+F('value','Valor',d.value||'')+F('wager','Rollover (wagering)',d.wager||'')+F('valid','Validade',d.valid||'');
+   if(S.mode==='gr8')h+=F('sports','Esportes elegíveis',d.sports||'')+F('line','Linha',d.line||'','',['','Live','Prematch','Live e prematch'])+F('btype','Tipo de aposta',d.btype||'','',['','Simples','Múltipla','Simples ou múltipla'])+F('maxodd','Odd máxima',d.maxodd||'');
+   if(S.mode==='customerio')h+=`<div class="tip">No Customer.io a oferta é entregue por <b>webhook</b> para o motor de bônus da plataforma de apostas.</div>`;
+   break;
+  case 'mission':h+=F('name','Nome da missão',d.name||'')+F('goal','Desafio',d.goal||'')+F('reward','Recompensa',d.reward||'')+F('days','Prazo (dias)',d.days||3,'number');break;
+  case 'shop':h+=F('item','Item',d.item||'')+F('price','Preço em moedas',d.price||'','number');break;
+  case 'goal':h+=F('metric','Conversão',d.metric||'','',['Primeiro depósito (FTD)','Segundo depósito','Aposta no cassino','Aposta esportiva','Login','Depósito após inatividade'])+F('days','Janela (dias)',d.days||7,'number');break;
+  case 'exit':h+=F('why','Motivo',d.why||'');break;
+ }
+ h+=`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="dup">Duplicar</button><button class="btn" id="del">Excluir</button></div>`;
+ $('insp').innerHTML=h;
+}
+
+/* ---------- checklist e voz do mercado ---------- */
+function checks(j){
+ const ns=[];walk(j.nodes,n=>ns.push(n));
+ const has=t=>ns.some(n=>n.type===t);
+ const msgs=ns.filter(n=>['email','push','sms','inapp'].includes(n.type)).length;
+ const offers=ns.filter(n=>n.type==='offer');
+ return [
+  ['Gatilho de entrada definido',j.nodes[0]?.type==='trigger'],
+  ['Grupo de controle (holdout) para medir incrementalidade',has('split')],
+  ['Meta de conversão com janela',has('goal')],
+  ['Ao menos uma mensagem',msgs>0],
+  ['Frequency cap definido',j.cap>0],
+  ['Países não permitidos suprimidos',!!j.geo],
+  ['Ofertas com rollover e validade',offers.every(o=>o.data.wager&&o.data.valid)],
+ ];
+}
+function grade(j){const c=checks(j);const w=[1.5,2,1.5,1,1,1,1];return Math.round(c.reduce((s,x,i)=>s+(x[1]?w[i]:0),0)*10/10*10)/10}
+function renderChecklist(){
+ const j=J(),c=checks(j);
+ $('chk').innerHTML=c.map(x=>`<li><span class="${x[1]?'y':'n'}">${x[1]?'✓':'!'}</span>${esc(x[0])}</li>`).join('');
+ const g=grade(j),miss=c.filter(x=>!x[1]);
+ const tips={
+  'Grupo de controle (holdout) para medir incrementalidade':'Sem holdout, você não prova para o CEO que a jornada gerou depósito que não viria sozinho.',
+  'Meta de conversão com janela':'Defina o que é sucesso e em quantos dias. Sem isso não há leitura.',
+  'Ofertas com rollover e validade':'Oferta sem rollover e validade não passa no Compliance e estoura o custo de bônus.',
+  'Países não permitidos suprimidos':'A licença define os países permitidos. A jornada precisa suprimir os demais (e o Brasil, MP 1.394/2026).',
+  'Frequency cap definido':'Sem cap, o jogador recebe tudo de todas as jornadas ao mesmo tempo.',
+  'Gatilho de entrada definido':'Comece pelo gatilho: quem entra e quando.',
+  'Ao menos uma mensagem':'A jornada ainda não fala com o jogador.'};
+ $('voz').innerHTML=`<b>Voz do mercado</b><div class="score">${g.toFixed(1)}<span style="font-size:16px;color:var(--mute)"> / 10</span></div>${miss.length?esc(tips[miss[0][0]]||''):'Nível sênior: gatilho, holdout, meta, cap, compliance e custo de oferta cobertos. Agora simule e leia o lift.'}`;
+ $('actBtn').disabled=j.status!=='Ativa'&&miss.length>0;
+ $('actBtn').title=miss.length?'Complete o checklist para ativar':'';
+}
+
+/* ---------- simulação ---------- */
+function rng(seed){let s=seed;return()=>((s=Math.imul(48271,s)%2147483647)&2147483647)/2147483647}
+function simulate(){
+ const j=J(),r=rng(countNodes(j)*7919+j.name.length);
+ const out={};let tConv=0,tN=0,hConv=0,hN=0,cost=0,msgsSent=0;
+ const base=.16;
+ function run(list,count,lift,hold){
+  for(const n of list){
+   if(n.type==='end')continue;
+   out[n.id]=Math.round(count);
+   if(n.type==='wait')count*=.96;
+   if(['email','push','sms','inapp'].includes(n.type)){lift+=.025;msgsSent+=count}
+   if(n.type==='offer'){lift+=.06;cost+=count*.35*(parseFloat(n.data.value)||10)}
+   if(n.type==='mission')lift+=.04;
+   if(n.type==='exit'){return}
+   if(n.type==='goal'){const p=Math.min(.9,base+lift);const c=count*p*(0.95+r()*.1);if(hold){hConv+=c;hN+=count}else{tConv+=c;tN+=count}}
+   if(n.type==='cond'){const p=(n.data.rate??50)/100;const a=count*p,b=count-a;out[n.id+'_0']=Math.round(a);out[n.id+'_1']=Math.round(b);
+     const rest=list.slice(list.indexOf(n)+1);run([...n.data.branches[0].nodes,...rest],a,lift,hold);run([...n.data.branches[1].nodes,...rest],b,lift,hold);return}
+   if(n.type==='split'){const p=(n.data.pct??10)/100;const h=count*p,t=count-h;out[n.id+'_0']=Math.round(t);out[n.id+'_1']=Math.round(h);
+     const rest=list.slice(list.indexOf(n)+1);run([...n.data.branches[0].nodes,...rest],t,lift,false);run([...n.data.branches[1].nodes,...rest],h,0,true);return}
+  }
+ }
+ run(j.nodes,10000,0,false);
+ SIM=out;S.sims++;
+ const tr=tN?tConv/tN:0,hr=hN?hConv/hN:null;
+ const cells=[[Math.round(tConv).toLocaleString('pt-BR'),'conversões no tratamento'],[(tr*100).toFixed(1)+'%','taxa de conversão']];
+ if(hr!=null){const lift=(tr-hr)*100;cells.push([(hr*100).toFixed(1)+'%','taxa no holdout'],[(lift>=0?'+':'')+lift.toFixed(1)+' p.p.','lift incremental'],[Math.round((tr-hr)*tN).toLocaleString('pt-BR'),'jogadores incrementais'])}
+ else cells.push(['sem holdout','não dá para medir lift']);
+ cells.push(['USD '+Math.round(cost).toLocaleString('pt-BR'),'custo estimado de bônus']);
+ $('simOut').innerHTML=cells.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('');
+ commit(false);toast('Simulação pronta: os números aparecem em cada bloco');
+}
+
+/* ---------- ações jornada ---------- */
+let addAt=null;
+function openPal(spec){
+ addAt=spec;const m=M();
+ $('palNote').textContent=`Blocos do ${m.name}. Os nomes mudam com a plataforma escolhida no topo.`;
+ $('pal').innerHTML=Object.keys(TYPES).filter(t=>!m.hide.includes(t)).map(t=>`<button data-t="${t}"><span class="dot" style="background:${TYPES[t].c}"></span> <b>${esc(label(t))}</b><small>${TYPES[t].desc}</small></button>`).join('');
+ $('dPal').showModal();
+}
+function defaults(t){
+ return {trigger:{event:'Cadastro concluído'},wait:{n:1,u:'dias'},cond:{rule:'Fez depósito?',rate:50,branches:[{label:'Sim',nodes:[]},{label:'Não',nodes:[]}]},
+  split:{pct:15,branches:[{label:'Tratamento',nodes:[]},{label:'Holdout',nodes:[N('end')]}]},email:{title:'Novo email'},push:{title:'Nova notificação'},sms:{title:'Novo SMS'},inapp:{title:'Nova mensagem'},
+  webhook:{url:'https://api.bettf.example/bonus'},offer:{kind:S.mode==='gr8'?'Free bet':'Free bet',value:'10 USD',wager:'',valid:''},mission:{name:'Aposte em 3 jogos',goal:'3 apostas de 5 USD',reward:'5 free spins',days:3},
+  shop:{item:'Free bet de 5 USD',price:500},goal:{metric:'Segundo depósito',days:7},exit:{why:''}}[t];
+}
+function insert(t){
+ const [pid,bi,idx]=addAt.split('|');push();
+ let list;if(pid==='root')list=J().nodes;else{list=find(pid).n.data.branches[+bi].nodes;const e=list.findIndex(x=>x.type==='end');if(e>-1)list.splice(e,1)}
+ const n=N(t,structuredClone(defaults(t)));list.splice(Math.min(+idx,list.length),0,n);
+ if(t==='mission')S.usedMission=1;
+ S.sel=n.id;SIM=null;$('dPal').close();commit();
+}
+function commit(re=true){save();if(re)renderAll();else renderJourney();}
+
+/* ---------- agenda ---------- */
+let editC=null;
+function campsOn(date){
+ const d=new Date(date+'T12:00:00'),wd=d.getDay();
+ return S.camps.filter(c=>c.date===date||(c.rec&&new Date(c.date+'T12:00:00').getDay()===wd&&c.date<date)).sort((a,b)=>a.time.localeCompare(b.time));
+}
+function renderAgenda(){
+ const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+ let h=days.map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=1;i<=28;i++){const ds=`2027-02-${String(i).padStart(2,'0')}`;
+  h+=`<div class="day" data-day="${ds}"><span class="n">${i}</span>${campsOn(ds).map(c=>`<button class="chip${c.date!==ds?' r':''}" data-c="${c.id}" title="${esc(c.name)}">${esc(c.time)} ${esc(c.name)}</button>`).join('')}</div>`}
+ $('cal').innerHTML=h;
+ const rows=[];for(const c of S.camps)rows.push(c);rows.sort((a,b)=>a.date.localeCompare(b.date));
+ $('ctab').tBodies[0].innerHTML=rows.map(c=>`<tr><td>${esc(c.date.slice(8))}/02 ${esc(c.time)}${c.rec?' · semanal':''}</td><td>${esc(c.name)}${c.hold?' · holdout 15%':''}</td><td>${esc(c.seg)}</td><td>${esc(c.ch)}</td><td>${esc(c.offer)}</td></tr>`).join('');
+ const n=S.camps.length,noH=S.camps.filter(c=>!c.hold&&c.offer!=='Sem oferta').length;
+ $('agNote').textContent=`${n} campanhas agendadas`;
+ $('agTip').innerHTML=noH?`<b>Voz do mercado:</b> ${noH} campanha(s) com oferta e sem grupo de controle. Sem holdout você paga bônus sem saber se trouxe receita.`:`<b>Voz do mercado:</b> todas as campanhas com oferta têm controle. Cuide para que reload, odds boost e jornadas não passem do frequency cap na mesma semana.`;
+}
+function openCamp(c,date){
+ editC=c?.id||null;
+ $('cTitle').textContent=c?'Editar campanha':'Agendar campanha';
+ $('cSeg').innerHTML=['Base inteira',...LC.map(x=>x[0]),...RFM.map(x=>x[0]),...S.segs.map(s=>s.name)].map(o=>`<option>${esc(o)}</option>`).join('');
+ $('cName').value=c?.name||'';$('cDate').value=c?.date||date||'2027-02-01';$('cTime').value=c?.time||'18:00';
+ $('cSeg').value=c?.seg||'Base inteira';$('cCh').value=c?.ch||'Push';$('cOffer').value=c?.offer||'Sem oferta';$('cRec').checked=!!c?.rec;$('cHold').checked=c?c.hold:true;
+ $('cDel').style.display=c?'':'none';$('dCamp').showModal();
+}
+
+/* ---------- segmentos ---------- */
+let rules=[{f:'Último depósito (dias)',o:'maior que',v:'10'},{f:'Produto preferido',o:'igual a',v:'Sportsbook'}];
+function estimate(){let s=48200;for(const r of rules){s*=r.o==='igual a'?.42:r.o==='diferente de'?.6:.5}return Math.round(s/10)*10}
+function renderSeg(){
+ const max=Math.max(...LC.map(x=>x[1]));
+ $('lc').innerHTML=LC.map(x=>`<div class="r"><span>${esc(x[0])}</span><div><div class="b" style="width:${x[1]/max*100}%"></div></div><span class="v">${x[1].toLocaleString('pt-BR')}</span></div>`).join('');
+ $('rfm').tBodies[0].innerHTML=RFM.map((x,i)=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${x[2].toLocaleString('pt-BR')}</td><td>${esc(x[3])}</td><td><button class="btn" data-rfm="${i}">Usar como gatilho</button></td></tr>`).join('');
+ $('rules').innerHTML=rules.map((r,i)=>`<div class="rule"><select data-r="${i}" data-k="f" aria-label="Campo">${FIELDS.map(o=>`<option${o===r.f?' selected':''}>${o}</option>`).join('')}</select><select data-r="${i}" data-k="o" aria-label="Operador">${OPS.map(o=>`<option${o===r.o?' selected':''}>${o}</option>`).join('')}</select><input data-r="${i}" data-k="v" value="${esc(r.v)}" aria-label="Valor"><button class="btn" data-rx="${i}" aria-label="Remover condição">×</button></div>`).join('');
+ $('sSize').textContent=estimate().toLocaleString('pt-BR');
+ $('segList').innerHTML=S.segs.length?S.segs.map(s=>`<li><span class="y">●</span>${esc(s.name)} · ${s.size.toLocaleString('pt-BR')} jogadores</li>`).join(''):'<li class="note">Nenhum ainda.</li>';
+}
+
+/* ---------- missões ---------- */
+function missions(){
+ const js=S.journeys,ok=j=>checks(j);
+ const onb=js.some(j=>{const c=ok(j);return c[0][1]&&c[1][1]&&c[2][1]});
+ return [
+  ['Jornada com gatilho, holdout e meta','Monte uma jornada que comece num gatilho, tenha holdout e termine numa meta.',150,onb,'Jornadas e canais'],
+  ['Passe no checklist e ative','Deixe uma jornada com o checklist todo verde e clique em Ativar.',200,S.activated>0,'Execução e QA'],
+  ['Leia o lift','Rode a simulação numa jornada com holdout e leia o lift incremental.',100,S.sims>0&&js.some(j=>ok(j)[1][1]),'Experimentação'],
+  ['Calendário de fevereiro','Tenha ao menos 6 campanhas agendadas no mês do launch.',120,S.camps.length>=6,'Estratégia e lifecycle'],
+  ['Segmento próprio','Crie e salve um segmento com duas ou mais condições.',100,S.segs.some(s=>s.rules>=2),'Segmentação e dados'],
+  ['Gamificação estilo Smartico','No modo Smartico, coloque um bloco de missão numa jornada.',80,!!S.usedMission,'Bônus e ofertas'],
+  ['FreeBet completa estilo GR8','No modo GR8 Tech, preencha esportes, linha, tipo de aposta e odd máxima de uma FreeBet.',80,!!S.usedFreebet,'Bônus e ofertas'],
+  ['Conheça as 4 plataformas','Abra o estúdio em Optimove, Smartico, GR8 Tech e Customer.io.',60,Object.keys(S.seen).length>=4,'Stakeholders e stack'],
+  ['Países suprimidos','Tenha todas as jornadas suprimindo os países não permitidos pela licença.',90,js.every(j=>j.geo),'Compliance'],
+ ];
+}
+const TITLES=['CRM Analyst','CRM Specialist','CRM Manager','Senior CRM Manager','Head of Retention'];
+function renderXP(){
+ const ms=missions(),xp=ms.reduce((s,m)=>s+(m[3]?m[2]:0),0),tot=ms.reduce((s,m)=>s+m[2],0);
+ const lvl=Math.min(5,1+Math.floor(xp/220)),into=xp%220;
+ $('lvlTxt').textContent='Nível '+lvl;$('xpTxt').textContent=xp+' XP';$('xpFill').style.width=(lvl>=5?100:into/220*100)+'%';
+ $('hLvl').textContent=lvl;$('hTitle').textContent=TITLES[lvl-1];$('hFill').style.width=(xp/tot*100)+'%';
+ $('hTxt').textContent=`${xp} de ${tot} XP · ${ms.filter(m=>m[3]).length} de ${ms.length} missões`;
+ $('badges').innerHTML=[['Primeira jornada',ms[0][3]],['Holdout',ms[2][3]],['Go-Live',ms[1][3]],['Gamificador',ms[5][3]],['Multi-plataforma',ms[7][3]]].map(b=>`<span class="badge${b[1]?' on':''}">${b[0]}</span>`).join('');
+ $('ms').innerHTML=ms.map(m=>`<div class="m${m[3]?' done':''}"><span class="xp">${m[3]?'✓ ':''}+${m[2]} XP</span><h3 style="margin:0">${esc(m[0])}</h3><span>${esc(m[1])}</span><span class="note">Requisito de vaga: ${esc(m[4])}</span></div>`).join('');
+ for(const m of ms){if(m[3]&&!S.claimed[m[0]]){S.claimed[m[0]]=1;if(booted)toast(`Missão concluída: ${m[0]} (+${m[2]} XP)`);save()}}
+}
+
+/* ---------- roteamento ---------- */
+const VIEWS=['esteira','jornadas','agenda','cenarios','segmentos','executivo','analytics','integracoes','missoes'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'esteira';
+ for(const x of VIEWS)$('v-'+x).classList.toggle('on',x===v);
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+}
+
+const LICS={an:{n:'Anjouan',t:'Países restritos (guia SOFTSWISS, a confirmar com o Jurídico): Austrália, Áustria, Comores, França, Alemanha, Países Baixos, Espanha, Reino Unido, EUA e lista FATF. Brasil suprimido (MP 1.394/2026).'},cw:{n:'Curaçao',t:'Lista de países permitidos a definir na cena do Jurídico. Brasil suprimido (MP 1.394/2026).'}};
+function renderLic(){const l=LICS[$('gLic').value];$('gLicOut').textContent=l.n+': '+l.t}
+$('gLic').addEventListener('change',renderLic);renderLic();
+
+const STAGES=[
+ {k:'early',n:'Early Life',d:'0 a 30 dias',j:['Welcome 1 - KYC e resgate de verificacao','Welcome 2 - RNF e resgate de deposito','Welcome 3 - Early life D0-D30 (escada de depositos)'],e:'Meta: 3º depósito em 30 dias; segmentação 90% correta no 7º dia'},
+ {k:'in',n:'In Life',d:'31 dias em diante',j:['In-life ativo (D31+)'],e:'Aqui entram as campanhas agendadas e o RFM'},
+ {k:'rfm',n:'RFM e tática',d:'upsell, churn, stars',j:['RFM - gatilhos comportamentais automatizados (10 gatilhos)'],e:'Pode rodar no cockpit via CSV no D0'},
+ {k:'vip',n:'VIP e Loyalty',d:'top 1000 do high value',j:['Loyalty 1 - subida de tier e proximo desbloqueio','Loyalty 2 - decaimento: avisos D21/D27 e D50/D57','Loyalty 3 - recuperacao apos queda de tier (fast-track)','VIP 1 - ladder VIP: boas-vindas KAM, semanal e cashback mensal','VIP 2 - alerta ao KAM: VIP inativo 7 dias'],e:'Revisão de entrada e saída a cada 30 dias'},
+ {k:'wb',n:'Win-back',d:'acima de 60 dias',j:['Win-back lapsed 61d+ e feedback'],e:'Lost (120 ou 180 dias) volta ao retargeting da performance'}];
+let stageOn='early';
+function renderBelt(){
+ $('belt').innerHTML=STAGES.map(x=>`<button class="stage${x.k===stageOn?' on':''}" data-st="${x.k}"><b>${esc(x.n)}</b><small>${esc(x.d)}</small><br><small>${x.j.length} jornada(s)</small></button>`).join('');
+ const x=STAGES.find(y=>y.k===stageOn);
+ const camps=x.k==='in'?S.camps:[];
+ $('stagePanel').innerHTML=`<h3>${esc(x.n)}</h3><p class="note">${esc(x.e)}</p><h3>Jornadas (rascunhos na Customer.io)</h3><div class="chips">${x.j.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div><h3>Campanhas agendadas</h3>${camps.length?`<div class="chips">${camps.map(c=>`<span class="chip">${esc(c.date.slice(8))}/02 · ${esc(c.name)}</span>`).join('')}</div>`:'<p class="note">Nenhuma nesta etapa ainda.</p>'}<button class="btn p" data-go="jornadas">Abrir no construtor de jornadas</button>`;
+}
+$('belt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;stageOn=b.dataset.st;renderBelt()});
+$('stagePanel').addEventListener('click',e=>{if(e.target.closest('[data-go]'))location.hash='jornadas'});
+const RT={n:10000,arpu:60,pct:30,sc:'base'};
+const CURVE={base:[100,55,45,40,38,36,35,34,33,32,31,30.5,30]};
+function curve(sc){const f={cons:.85,base:1,amb:1.15}[sc];const b=CURVE.base;return b.map((v,i)=>i===0?100:Math.min(100,+(v*f).toFixed(1)))}
+function renderRT(){
+ $('rtIn').innerHTML=`<label class="fld">Novos jogadores por mês<input id="rtN" type="number" value="${RT.n}"></label><label class="fld">ARPU mensal (USD)<input id="rtA" type="number" value="${RT.arpu}"></label><label class="fld">Bônus (% do GGR)<input id="rtP" type="number" min="0" max="40" value="${RT.pct}"></label><label class="fld">Cenário<select id="rtS"><option value="cons"${RT.sc==='cons'?' selected':''}>Conservador</option><option value="base"${RT.sc==='base'?' selected':''}>Base</option><option value="amb"${RT.sc==='amb'?' selected':''}>Ambicioso</option></select></label>`;
+ const c=curve(RT.sc);let act=[];for(let t=0;t<12;t++){let a=0;for(let k=0;k<=t;k++)a+=RT.n*c[Math.min(t-k,12)]/100;act.push(a)}
+ const m12=act[11],ggr=m12*RT.arpu,bonus=ggr*RT.pct/100,mx=Math.max(...act);
+ const m6=c[6];
+ $('rtOut').innerHTML=`<div><span class="kpi"><small>Retenção no mês 6</small><b>${m6}%</b><small>${m6>=35?'dentro da meta de 35%':'abaixo da meta de 35%'}</small></span><span class="kpi"><small>Ativos no mês 12</small><b>${Math.round(m12).toLocaleString('pt-BR')}</b></span><span class="kpi"><small>GGR mensal no mês 12</small><b>US$ ${Math.round(ggr).toLocaleString('pt-BR')}</b></span><span class="kpi"><small>Bônus no mês 12 (${RT.pct}% do GGR)</small><b>US$ ${Math.round(bonus).toLocaleString('pt-BR')}</b><small>${RT.pct>35?'acima do teto de 35%':RT.pct>32?'acima do schedule (28 a 32%)':'dentro da faixa'}</small></span><span class="kpi"><small>Holdout 15%</small><b>${Math.round(m12*.15).toLocaleString('pt-BR')}</b><small>jogadores sem campanha</small></span></div>
+ <h3>Jogadores ativos por mês de operação</h3><div class="bars">${act.map((v,i)=>`<div style="height:${v/mx*100}%"><span>${Math.round(v/1000)}k</span></div>`).join('')}</div><p class="note">Meses 1 a 12 da operação. Curva de retenção usada (M0 a M12): ${c.join(', ')}%. Premissas ilustrativas: troque pelos números do business case.</p>`;
+ $('rtN').onchange=e=>{RT.n=+e.target.value||0;renderRT()};$('rtA').onchange=e=>{RT.arpu=+e.target.value||0;renderRT()};$('rtP').onchange=e=>{RT.pct=+e.target.value||0;renderRT()};$('rtS').onchange=e=>{RT.sc=e.target.value;renderRT()};
+}
+const AUD=[];
+function renderInt(){
+ $('cioList').innerHTML=STAGES.flatMap(x=>x.j).map(n=>`<span class="chip">${esc(n)} · rascunho</span>`).join('');
+ $('audit').innerHTML=AUD.length?AUD.map(a=>`<li>${esc(a)}</li>`).join(''):'<li>Sem eventos.</li>';
+}
+$('kill').addEventListener('change',e=>{AUD.unshift((new Date()).toLocaleTimeString('pt-BR')+' · kill-switch '+(e.target.checked?'ACIONADO (simulação): campanhas pausadas e bônus abertos expirados':'liberado (simulação)'));renderInt()});
+function renderNew(){renderBelt();renderRT();renderInt()}
+function renderAll(){renderModes();renderJourney();renderAgenda();renderSeg();renderXP();renderNew()}
+
+/* ---------- eventos ---------- */
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;S.seen[S.mode]=1;commit();toast('Vocabulário do '+M().name)});
+$('jlist').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;S.cur=b.dataset.j;S.sel=null;SIM=null;$('simOut').innerHTML='';commit()});
+$('newJ').addEventListener('click',()=>{push();const j={id:uid(),name:'Nova jornada',status:'Rascunho',lic:'cw',cap:4,quiet:'',rg:false,geo:false,nodes:[N('trigger',{event:'Entrou no segmento'})]};S.journeys.push(j);S.cur=j.id;S.sel=j.nodes[0].id;SIM=null;$('simOut').innerHTML='';commit()});
+$('flow').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a)return openPal(a.dataset.add);const n=e.target.closest('[data-id]');if(n){S.sel=n.dataset.id;renderJourney()}});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)insert(b.dataset.t)});
+$('palX').addEventListener('click',()=>$('dPal').close());
+$('insp').addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;const f=find(S.sel);if(!f)return;
+ f.n.data[k]=e.target.type==='number'?+e.target.value:e.target.value;
+ if(f.n.type==='offer'&&S.mode==='gr8'&&f.n.data.sports&&f.n.data.line&&f.n.data.btype&&f.n.data.maxodd)S.usedFreebet=1;
+ SIM=null;save();
+ const el=$('flow').querySelector(`[data-id="${S.sel}"]`);if(el){const [t,d]=nodeText(f.n);el.querySelector('.t').textContent=t;let dd=el.querySelector('.d');if(d){if(!dd){dd=document.createElement('span');dd.className='d';el.appendChild(dd)}dd.textContent=d}else if(dd)dd.remove()}
+ renderChecklist();renderXP()});
+$('insp').addEventListener('focusin',e=>{if(e.target.dataset.f&&!e.target._p){push();e.target._p=1;$('undo').disabled=false}});
+$('insp').addEventListener('click',e=>{
+ if(e.target.id==='del'){const f=find(S.sel);if(!f)return;push();f.list.splice(f.i,1);if(!f.list.length&&f.list!==J().nodes)f.list.push(N('end'));S.sel=null;SIM=null;commit()}
+ if(e.target.id==='dup'){const f=find(S.sel);if(!f)return;push();const c=JSON.parse(JSON.stringify(f.n));const re=n=>{n.id=uid();(n.data.branches||[]).forEach(b=>b.nodes.forEach(re))};re(c);f.list.splice(f.i+1,0,c);S.sel=c.id;SIM=null;commit()}});
+for(const [id,k,t] of [['jName','name'],['jLic','lic'],['jCap','cap','n'],['jQuiet','quiet'],['jGeo','geo','b']]){
+ $(id).addEventListener(t==='b'?'change':'input',e=>{const j=J();j[k]=t==='b'?e.target.checked:t==='n'?+e.target.value:e.target.value;save();
+  if(k==='name'){$('jTitle').textContent=j.name;const b=$('jlist').querySelector(`[data-j="${j.id}"]`);if(b)b.firstChild.textContent=j.name}
+  renderChecklist();renderXP()});
+}
+$('undo').addEventListener('click',()=>{const u=undo.pop();if(!u)return;S=JSON.parse(u);SIM=null;commit();toast('Desfeito')});
+$('simBtn').addEventListener('click',simulate);
+$('actBtn').addEventListener('click',()=>{const j=J();push();if(j.status==='Ativa'){j.status='Pausada';toast('Jornada pausada')}else{j.status='Ativa';S.activated++;toast(M().journey+' ativado')}commit()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
+
+$('cal').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)return openCamp(S.camps.find(x=>x.id===c.dataset.c));const d=e.target.closest('[data-day]');if(d)openCamp(null,d.dataset.day)});
+$('newC').addEventListener('click',()=>openCamp(null));
+$('cX').addEventListener('click',()=>$('dCamp').close());
+$('cDel').addEventListener('click',()=>{S.camps=S.camps.filter(c=>c.id!==editC);$('dCamp').close();commit();toast('Campanha excluída')});
+$('fCamp').addEventListener('submit',e=>{e.preventDefault();
+ const c={id:editC||uid(),name:$('cName').value.trim()||'Campanha',date:$('cDate').value,time:$('cTime').value||'18:00',seg:$('cSeg').value,ch:$('cCh').value,offer:$('cOffer').value,rec:$('cRec').checked,hold:$('cHold').checked};
+ if(c.date<'2027-02-01'||c.date>'2027-02-28')c.date='2027-02-01';
+ const i=S.camps.findIndex(x=>x.id===c.id);if(i>-1)S.camps[i]=c;else S.camps.push(c);
+ $('dCamp').close();commit();toast('Campanha salva')});
+
+$('rules').addEventListener('input',e=>{const i=e.target.dataset.r;if(i==null)return;rules[+i][e.target.dataset.k]=e.target.value;$('sSize').textContent=estimate().toLocaleString('pt-BR')});
+$('rules').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;rules.splice(+i,1);renderSeg()});
+$('addRule').addEventListener('click',()=>{rules.push({f:'Nº de depósitos',o:'maior que',v:'1'});renderSeg()});
+$('saveSeg').addEventListener('click',()=>{const name=$('sName').value.trim();if(!name){$('sName').focus();toast('Dê um nome ao segmento');return}
+ S.segs.push({name,size:estimate(),rules:rules.length,def:JSON.parse(JSON.stringify(rules))});$('sName').value='';commit();toast('Segmento salvo')});
+$('rfm').addEventListener('click',e=>{const b=e.target.closest('[data-rfm]');if(!b)return;const r=RFM[+b.dataset.rfm];push();
+ const j={id:uid(),name:'Jornada: '+r[0],status:'Rascunho',lic:'cw',cap:4,quiet:'',rg:true,geo:true,nodes:[N('trigger',{event:'Célula RFM: '+r[0],filter:''}),N('split',{pct:15,branches:[{label:'Tratamento',nodes:[N('email',{title:r[3]})]},{label:'Holdout',nodes:[N('end')]}]})]};
+ S.journeys.push(j);S.cur=j.id;S.sel=null;SIM=null;location.hash='jornadas';commit();toast('Jornada criada a partir da célula '+r[0])});
+
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#ctab',S.camps.map(c=>({Data:c.date,Horário:c.time,Campanha:c.name,Segmento:c.seg,Canal:c.ch,Oferta:c.offer,Semanal:c.rec?'sim':'não',Holdout:c.hold?'15%':'não'}))));
+
+let booted=false;
+function start(data){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('lifecycle-studio.v1')||'null')}catch(e){}
+ S=(data&&data.journeys)?data:(saved&&saved.journeys)?saved:seed();
+ S.seen=S.seen||{};S.seen[S.mode]=1;S.claimed=S.claimed||{};
+ window.claude?.hot?.snapshot?.(()=>S);
+ renderAll();route();booted=true;
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
