@@ -9,6 +9,7 @@ I have 10+ years across strategy consulting, high-traffic B2C digital platforms 
 - [CV](./CV.pdf)
 - [Cover Letter](./Cover%20Letter.pdf)
 - [Prototypes](./Prototypes.md) (also as [PDF](./Prototypes.pdf))
+- [Case study: CRM setup for an international betting launch](./CRM-Setup-Case.md) (simulated)
 
 ## Contact
 Email: vitor.saecheta@gmail.com
